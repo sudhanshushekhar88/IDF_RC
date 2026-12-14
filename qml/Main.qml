@@ -8,7 +8,7 @@ ApplicationWindow {
  title:"IDF FLY RC"; color:"#0b121a"
  property color panel:"#15212d"
  property color muted:"#91a4b7"
- property color accent:"#39d6a2"
+ property color accent:"#ef4444"
  header:ToolBar {
   background:Rectangle{color:"#101a24"}
   RowLayout {
