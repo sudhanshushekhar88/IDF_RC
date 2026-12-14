@@ -6,6 +6,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QFileInfo>
+#include <QtMath>
 
 namespace {
 QString fixName(int fix) {
