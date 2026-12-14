@@ -21,3 +21,10 @@ MavlinkFrameParser::Result MavlinkFrameParser::feed(uint8_t byte) {
     m_status = status;
     return result;
 }
+
+void MavlinkFrameParser::reset() {
+    // MAVLink C parser receive state is channel-global. Reset the channel
+    // used by this wrapper before beginning a new datagram/source session.
+    mavlink_reset_channel_status(MAVLINK_COMM_0);
+    m_status = {};
+}
