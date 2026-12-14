@@ -1,21 +1,27 @@
 # Version 1 Engineering Roadmap
 
-## Completed in this branch
+## Implemented in this branch
 - [x] Integrate generated MAVLink C library common dialect.
-- [x] Route UDP bytes through MAVLink frame parser.
-- [x] Add CRC parser smoke test and cross-platform CI workflow.
-- [x] Add animated GPS/GNSS and compass operator-guidance checklists.
+- [x] Route UDP bytes through MAVLink parser and validate CRC-extra.
+- [x] Decode HEARTBEAT, GPS_RAW_INT, GLOBAL_POSITION_INT, SYS_STATUS and BATTERY_STATUS.
+- [x] Add per-message freshness states and stale-data display.
+- [x] Derive read-only GPS and magnetometer health from controller-reported fields.
+- [x] Add guided calibration screens without sending calibration commands or asserting calibration success.
+- [x] Persist CRC-valid telemetry snapshots to local JSONL.
+- [x] Add MAVLink v1/v2 CRC tests and cross-platform parser CI.
+- [x] Add Windows/macOS desktop deployment and artifact workflows.
 
-## Remaining engineering work
-1. Add typed, CRC-validated decoders for approved telemetry messages (heartbeat, GPS, global position, battery).
-2. Add per-field timestamps, source IDs and stale-data handling.
-3. Validate RTSP codecs/backends on physical Windows, Android and iOS devices.
-4. Add offline map cache/provider with licensing review.
-5. Add versioned flight logs, export and diagnostic metrics.
-6. Verify Windows/Android/iOS package pipelines, signing and device smoke tests.
+## Remaining release gates
+1. Verify decoded fields against the specific flight-controller firmware/dialect and real UDP captures.
+2. Validate calibration status against the controller manufacturer's documented procedure. SYS_STATUS magnetometer health is not a universal calibration-complete signal.
+3. Run RTSP playback and reconnect tests on physical Windows, Android and iOS devices using the target camera/encoder.
+4. Select an offline map data provider and region package; implement licensed tile storage, attribution, prefetch/import and offline rendering.
+5. Add log export, retention/rotation, disk-full handling and integrity controls.
+6. Complete Android APK packaging/signing and iOS provisioning/signing; publish release artifacts.
+7. Pin the MAVLink generated-library dependency to an immutable upstream commit before production release.
 
 ## Calibration integration gate
-The current calibration UI is guidance-only. Any future hardware integration must use the flight-controller manufacturer's documented process, require explicit operator action, read back authoritative completion/error status and never infer success from elapsed animation time.
+The current calibration UI is guidance-only and reads sensor health fields. It does not start calibration, and a healthy SYS_STATUS magnetometer bit does not prove that a calibration procedure is complete. Any future calibration workflow must use the controller manufacturer's documented process, require explicit operator action, and read back authoritative controller status.
 
 ## Parser acceptance
-Test valid v1/v2 frames, CRC failures, truncated frames, unknown message IDs and parser recovery. Do not display telemetry as live until decoding and freshness checks pass.
+Test valid v1/v2 frames, CRC failures, truncated frames, unknown message IDs and parser recovery. Never display telemetry as live until the relevant decoded message is fresh.
