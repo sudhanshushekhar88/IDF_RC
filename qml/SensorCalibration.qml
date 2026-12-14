@@ -59,7 +59,7 @@ Rectangle {
      }
      ColumnLayout {
       Layout.fillWidth:true
-      Label{text:"Live: "+telemetry.gpsStatus;color:telemetry.gpsFresh?"#39d6a2":"#e5b76b";font.bold:true;wrapMode:Text.Wrap;Layout.fillWidth:true}
+      Label{text:"Live: "+telemetry.gpsStatus;color:telemetry.gpsHealthy?"#39d6a2":"#e5b76b";font.bold:true;wrapMode:Text.Wrap;Layout.fillWidth:true}
       Label{text:"Step "+(gpsStep+1)+" of 4";color:"#39d6a2";font.bold:true}
       Label{text:root.gpsTitle();color:"white";font.pixelSize:21;font.bold:true;wrapMode:Text.Wrap}
       Label{text:root.gpsText();color:"#c4d1dc";wrapMode:Text.Wrap;Layout.fillWidth:true}
@@ -91,7 +91,7 @@ Rectangle {
      }
      ColumnLayout {
       Layout.fillWidth:true
-      Label{text:"Live: "+telemetry.compassStatus;color:telemetry.compassStatus.indexOf("HEALTHY")>=0?"#39d6a2":"#e5b76b";font.bold:true;wrapMode:Text.Wrap;Layout.fillWidth:true}
+      Label{text:"Live: "+telemetry.compassStatus;color:telemetry.compassHealthy?"#39d6a2":"#e5b76b";font.bold:true;wrapMode:Text.Wrap;Layout.fillWidth:true}
       Label{text:"Step "+(compassStep+1)+" of 4";color:"#39d6a2";font.bold:true}
       Label{text:root.compassTitle();color:"white";font.pixelSize:21;font.bold:true;wrapMode:Text.Wrap}
       Label{text:root.compassText();color:"#c4d1dc";wrapMode:Text.Wrap;Layout.fillWidth:true}
