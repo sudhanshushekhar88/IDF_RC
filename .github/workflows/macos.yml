@@ -1,0 +1,31 @@
+name: macOS desktop build and package
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: mac
+          target: desktop
+          arch: clang_64
+          modules: qtmultimedia
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Install and deploy Qt runtime
+        run: cmake --install build --prefix package --config Release
+      - name: Archive application bundle
+        run: ditto -c -k --sequesterRsrc --keepParent package/IDF_FLY_RC.app IDF-FLY-RC-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IDF-FLY-RC-macOS
+          path: IDF-FLY-RC-macOS.zip
+          if-no-files-found: error

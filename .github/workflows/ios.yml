@@ -1,0 +1,20 @@
+name: iOS build
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: mac
+          target: ios
+          arch: ios
+          modules: qtmultimedia
+      - run: cmake -S . -B build -DCMAKE_SYSTEM_NAME=iOS
+      - run: cmake --build build --config Release

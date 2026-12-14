@@ -1,0 +1,10 @@
+build/
+cmake-build-*/
+*.user
+.DS_Store
+.env
+*.log
+*.apk
+*.aab
+*.ipa
+*.exe
