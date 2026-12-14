@@ -1,4 +1,5 @@
 #pragma once
+
 #include <cstdint>
 #include "common/mavlink.h"
 
@@ -14,6 +15,10 @@ public:
     };
 
     Result feed(uint8_t byte);
+
+    // Abandons an incomplete frame while preserving diagnostic counters.
+    void reset();
+
     uint64_t validFrames() const { return m_validFrames; }
     uint64_t rejectedFrames() const { return m_rejectedFrames; }
 

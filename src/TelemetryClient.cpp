@@ -58,6 +58,12 @@ QString TelemetryClient::gpsStatus() const {
     return QString("%1 · %2 satellites").arg(fixName(m_gpsFixType)).arg(m_satellites);
 }
 
+bool TelemetryClient::compassHealthy() const {
+    if (!fresh(m_systemStatusAt)) return false;
+    const uint32_t bit = MAV_SYS_STATUS_SENSOR_3D_MAG;
+    return (m_sensorPresent & bit) && (m_sensorEnabled & bit) && (m_sensorHealth & bit);
+}
+
 QString TelemetryClient::compassStatus() const {
     if (!fresh(m_systemStatusAt)) return "STALE / NO SYS_STATUS";
     const uint32_t bit = MAV_SYS_STATUS_SENSOR_3D_MAG;
