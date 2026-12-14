@@ -1,6 +1,6 @@
 #pragma once
 #include <cstdint>
-#include <mavlink/common/mavlink.h>
+#include "common/mavlink.h"
 class MavlinkFrameParser {
 public:
  struct Result { bool complete=false; uint8_t version=0; uint32_t messageId=0; uint8_t systemId=0; uint8_t componentId=0; };
