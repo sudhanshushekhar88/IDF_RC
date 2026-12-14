@@ -1,7 +1,7 @@
 name: macOS desktop build and package
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "build/**"]
   pull_request:
   workflow_dispatch:
 jobs:
@@ -16,14 +16,15 @@ jobs:
           target: desktop
           arch: clang_64
           modules: qtmultimedia
-      - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Build
-        run: cmake --build build --config Release --parallel
-      - name: Install and deploy Qt runtime
-        run: cmake --install build --prefix package --config Release
-      - name: Archive application bundle
-        run: ditto -c -k --sequesterRsrc --keepParent package/IDF_FLY_RC.app IDF-FLY-RC-macOS.zip
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel
+      - name: Deploy Qt frameworks and QML imports
+        run: |
+          APP="build/IDF_FLY_RC.app"
+          test -d "$APP"
+          "$QT_ROOT_DIR/bin/macdeployqt" "$APP" -qmldir="$GITHUB_WORKSPACE/qml"
+      - name: Archive macOS application
+        run: ditto -c -k --sequesterRsrc --keepParent build/IDF_FLY_RC.app IDF-FLY-RC-macOS.zip
       - uses: actions/upload-artifact@v4
         with:
           name: IDF-FLY-RC-macOS
