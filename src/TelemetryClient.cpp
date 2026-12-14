@@ -59,7 +59,7 @@ QString TelemetryClient::gpsStatus() const {
 }
 
 QString TelemetryClient::compassStatus() const {
-    if (!heartbeatFresh()) return "UNKNOWN · heartbeat stale";
+    if (!fresh(m_systemStatusAt)) return "STALE / NO SYS_STATUS";
     const uint32_t bit = MAV_SYS_STATUS_SENSOR_3D_MAG;
     if (!(m_sensorPresent & bit)) return "NOT REPORTED by controller";
     if (!(m_sensorEnabled & bit)) return "DISABLED";
@@ -152,6 +152,7 @@ void TelemetryClient::decode(const mavlink_message_t &msg) {
         m_sensorPresent = data.onboard_control_sensors_present;
         m_sensorEnabled = data.onboard_control_sensors_enabled;
         m_sensorHealth = data.onboard_control_sensors_health;
+        m_systemStatusAt = now;
         if (data.voltage_battery != UINT16_MAX) m_batteryVoltage = data.voltage_battery / 1000.0;
         if (data.current_battery != -1) m_batteryCurrent = data.current_battery / 100.0;
         if (data.battery_remaining >= 0) m_batteryRemaining = data.battery_remaining;
