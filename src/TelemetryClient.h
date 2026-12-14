@@ -1,35 +1,110 @@
 #pragma once
 #include <QObject>
 #include <QUdpSocket>
+#include <QTimer>
+#include <QFile>
 #include "MavlinkFrameParser.h"
+
 class TelemetryClient final : public QObject {
- Q_OBJECT
- Q_PROPERTY(bool receiving READ receiving NOTIFY receivingChanged)
- Q_PROPERTY(QString status READ status NOTIFY statusChanged)
- Q_PROPERTY(QString lastPacket READ lastPacket NOTIFY lastPacketChanged)
- Q_PROPERTY(qulonglong validFrames READ validFrames NOTIFY parserStatsChanged)
- Q_PROPERTY(qulonglong rejectedFrames READ rejectedFrames NOTIFY parserStatsChanged)
+    Q_OBJECT
+    Q_PROPERTY(bool receiving READ receiving NOTIFY receivingChanged)
+    Q_PROPERTY(QString status READ status NOTIFY statusChanged)
+    Q_PROPERTY(QString lastPacket READ lastPacket NOTIFY lastPacketChanged)
+    Q_PROPERTY(qulonglong validFrames READ validFrames NOTIFY parserStatsChanged)
+    Q_PROPERTY(qulonglong rejectedFrames READ rejectedFrames NOTIFY parserStatsChanged)
+    Q_PROPERTY(bool heartbeatFresh READ heartbeatFresh NOTIFY telemetryChanged)
+    Q_PROPERTY(bool gpsFresh READ gpsFresh NOTIFY telemetryChanged)
+    Q_PROPERTY(bool positionFresh READ positionFresh NOTIFY telemetryChanged)
+    Q_PROPERTY(bool batteryFresh READ batteryFresh NOTIFY telemetryChanged)
+    Q_PROPERTY(QString gpsStatus READ gpsStatus NOTIFY telemetryChanged)
+    Q_PROPERTY(QString compassStatus READ compassStatus NOTIFY telemetryChanged)
+    Q_PROPERTY(QString heartbeatStatus READ heartbeatStatus NOTIFY telemetryChanged)
+    Q_PROPERTY(QString batteryStatus READ batteryStatus NOTIFY telemetryChanged)
+    Q_PROPERTY(double latitude READ latitude NOTIFY telemetryChanged)
+    Q_PROPERTY(double longitude READ longitude NOTIFY telemetryChanged)
+    Q_PROPERTY(double altitude READ altitude NOTIFY telemetryChanged)
+    Q_PROPERTY(double relativeAltitude READ relativeAltitude NOTIFY telemetryChanged)
+    Q_PROPERTY(double groundSpeed READ groundSpeed NOTIFY telemetryChanged)
+    Q_PROPERTY(double batteryVoltage READ batteryVoltage NOTIFY telemetryChanged)
+    Q_PROPERTY(double batteryCurrent READ batteryCurrent NOTIFY telemetryChanged)
+    Q_PROPERTY(int batteryRemaining READ batteryRemaining NOTIFY telemetryChanged)
+    Q_PROPERTY(int gpsFixType READ gpsFixType NOTIFY telemetryChanged)
+    Q_PROPERTY(int satellites READ satellites NOTIFY telemetryChanged)
+    Q_PROPERTY(QString logPath READ logPath CONSTANT)
+
 public:
- explicit TelemetryClient(QObject *parent=nullptr);
- bool receiving() const { return m_receiving; }
- QString status() const { return m_status; }
- QString lastPacket() const { return m_lastPacket; }
- qulonglong validFrames() const { return m_parser.validFrames(); }
- qulonglong rejectedFrames() const { return m_parser.rejectedFrames(); }
- Q_INVOKABLE bool listen(quint16 localPort=14550);
- Q_INVOKABLE void stop();
+    explicit TelemetryClient(QObject *parent = nullptr);
+    bool receiving() const { return m_receiving; }
+    QString status() const { return m_status; }
+    QString lastPacket() const { return m_lastPacket; }
+    qulonglong validFrames() const { return m_parser.validFrames(); }
+    qulonglong rejectedFrames() const { return m_parser.rejectedFrames(); }
+    bool heartbeatFresh() const { return fresh(m_heartbeatAt); }
+    bool gpsFresh() const { return fresh(m_gpsAt); }
+    bool positionFresh() const { return fresh(m_positionAt); }
+    bool batteryFresh() const { return fresh(m_batteryAt); }
+    QString gpsStatus() const;
+    QString compassStatus() const;
+    QString heartbeatStatus() const;
+    QString batteryStatus() const;
+    double latitude() const { return m_latitude; }
+    double longitude() const { return m_longitude; }
+    double altitude() const { return m_altitude; }
+    double relativeAltitude() const { return m_relativeAltitude; }
+    double groundSpeed() const { return m_groundSpeed; }
+    double batteryVoltage() const { return m_batteryVoltage; }
+    double batteryCurrent() const { return m_batteryCurrent; }
+    int batteryRemaining() const { return m_batteryRemaining; }
+    int gpsFixType() const { return m_gpsFixType; }
+    int satellites() const { return m_satellites; }
+    QString logPath() const { return m_logPath; }
+
+    Q_INVOKABLE bool listen(quint16 localPort = 14550);
+    Q_INVOKABLE void stop();
+
 signals:
- void receivingChanged();
- void statusChanged();
- void lastPacketChanged();
- void parserStatsChanged();
+    void receivingChanged();
+    void statusChanged();
+    void lastPacketChanged();
+    void parserStatsChanged();
+    void telemetryChanged();
+
 private slots:
- void readPendingDatagrams();
+    void readPendingDatagrams();
+    void refreshFreshness();
+
 private:
- void setStatus(const QString &value);
- QUdpSocket m_socket;
- MavlinkFrameParser m_parser;
- bool m_receiving=false;
- QString m_status="Not connected";
- QString m_lastPacket="No valid MAVLink frames received";
+    bool fresh(qint64 timestamp) const;
+    void decode(const mavlink_message_t &message);
+    void appendLog(const mavlink_message_t &message);
+    void setStatus(const QString &value);
+
+    QUdpSocket m_socket;
+    QTimer m_freshnessTimer;
+    MavlinkFrameParser m_parser;
+    bool m_receiving = false;
+    QString m_status = "Not connected";
+    QString m_lastPacket = "No valid MAVLink frames received";
+    QString m_logPath;
+    qint64 m_heartbeatAt = 0;
+    qint64 m_gpsAt = 0;
+    qint64 m_positionAt = 0;
+    qint64 m_batteryAt = 0;
+    double m_latitude = 0.0;
+    double m_longitude = 0.0;
+    double m_altitude = 0.0;
+    double m_relativeAltitude = 0.0;
+    double m_groundSpeed = 0.0;
+    double m_batteryVoltage = 0.0;
+    double m_batteryCurrent = 0.0;
+    int m_batteryRemaining = -1;
+    int m_gpsFixType = 0;
+    int m_satellites = 0;
+    uint32_t m_sensorPresent = 0;
+    uint32_t m_sensorEnabled = 0;
+    uint32_t m_sensorHealth = 0;
+    uint8_t m_systemId = 0;
+    uint8_t m_componentId = 0;
+    QString m_autopilot = "Unknown";
+    QString m_vehicleType = "Unknown";
 };
