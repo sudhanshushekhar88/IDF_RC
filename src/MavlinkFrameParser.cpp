@@ -13,8 +13,7 @@ MavlinkFrameParser::Result MavlinkFrameParser::feed(uint8_t byte) {
         result.systemId = message.sysid;
         result.componentId = message.compid;
         result.message = message;
-    } else if (status.parse_state == MAVLINK_PARSE_STATE_IDLE &&
-               status.packet_rx_drop_count > m_status.packet_rx_drop_count) {
+    } else if (status.packet_rx_drop_count > m_status.packet_rx_drop_count) {
         ++m_rejectedFrames;
     }
 
