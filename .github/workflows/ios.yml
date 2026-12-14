@@ -27,7 +27,7 @@ jobs:
           set -euxo pipefail
           echo "QT_ROOT_DIR=$QT_ROOT_DIR"
           echo "QT_HOST_PATH=$QT_HOST_PATH"
-          for module in Qt6 Qt6Quick Qt6QuickControls2 Qt6Network Qt6Multimedia; do
+          for module in Qt6 Qt6Core Qt6Quick Qt6QuickControls2 Qt6Network Qt6Multimedia; do
             config="$QT_ROOT_DIR/lib/cmake/$module/${module}Config.cmake"
             if [[ ! -f "$config" ]]; then
               echo "::error::Missing required Qt CMake package: $config"
@@ -46,6 +46,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
             -DQt6_DIR="$QT_ROOT_DIR/lib/cmake/Qt6" \
+            -DQt6Core_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Core" \
             -DQt6Quick_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Quick" \
             -DQt6QuickControls2_DIR="$QT_ROOT_DIR/lib/cmake/Qt6QuickControls2" \
             -DQt6Network_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Network" \
