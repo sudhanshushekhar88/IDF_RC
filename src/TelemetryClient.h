@@ -90,6 +90,7 @@ private:
     qint64 m_gpsAt = 0;
     qint64 m_positionAt = 0;
     qint64 m_batteryAt = 0;
+    qint64 m_systemStatusAt = 0;
     double m_latitude = 0.0;
     double m_longitude = 0.0;
     double m_altitude = 0.0;
