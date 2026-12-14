@@ -18,16 +18,38 @@ jobs:
           host: mac
           target: ios
           arch: ios
-          modules: qtmultimedia
+          # Explicitly install the declarative and Quick Controls modules used by CMake.
+          modules: "qtdeclarative;qtquickcontrols2;qtmultimedia"
           aqtversion: "==3.3.*"
+      - name: Verify Qt iOS CMake packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
+          echo "QT_HOST_PATH=$QT_HOST_PATH"
+          for module in Qt6 Qt6Quick Qt6QuickControls2 Qt6Network Qt6Multimedia; do
+            config="$QT_ROOT_DIR/lib/cmake/$module/${module}Config.cmake"
+            if [[ ! -f "$config" ]]; then
+              echo "::error::Missing required Qt CMake package: $config"
+              find "$QT_ROOT_DIR/lib/cmake" -maxdepth 2 -iname "*${module#Qt6}*Config.cmake" -print || true
+              exit 1
+            fi
+            echo "Found $config"
+          done
+          sed -n '1,100p' "$QT_ROOT_DIR/lib/cmake/Qt6Quick/Qt6QuickConfig.cmake"
       - name: Configure unsigned iOS arm64
         run: |
           cmake -S . -B build-ios -G Xcode \
             -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT=iphoneos \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
             -DQt6_DIR="$QT_ROOT_DIR/lib/cmake/Qt6" \
+            -DQt6Quick_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Quick" \
+            -DQt6QuickControls2_DIR="$QT_ROOT_DIR/lib/cmake/Qt6QuickControls2" \
+            -DQt6Network_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Network" \
+            -DQt6Multimedia_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Multimedia" \
             -DQT_HOST_PATH="$QT_HOST_PATH" \
             -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
             -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO
