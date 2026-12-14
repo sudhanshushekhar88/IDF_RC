@@ -6,16 +6,18 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-latest
+    # Qt 6.8.3 still links the legacy AGL framework; macOS 15 SDK retains it.
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - uses: jurplel/install-qt-action@v4
+      - uses: jurplel/install-qt-action@v4.4.1
         with:
           version: "6.8.3"
           host: mac
           target: desktop
           arch: clang_64
           modules: qtmultimedia
+          aqtversion: "==3.3.*"
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --config Release --parallel
       - name: Deploy Qt frameworks and QML imports
