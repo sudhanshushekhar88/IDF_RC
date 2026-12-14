@@ -10,10 +10,7 @@ FetchContent_Declare(mavlink_c_library
  GIT_TAG master
  GIT_SHALLOW TRUE
 )
-FetchContent_GetProperties(mavlink_c_library)
-if(NOT mavlink_c_library_POPULATED)
- FetchContent_Populate(mavlink_c_library)
-endif()
+FetchContent_MakeAvailable(mavlink_c_library)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network Multimedia)
 qt_standard_project_setup()
 qt_add_executable(IDF_FLY_RC
