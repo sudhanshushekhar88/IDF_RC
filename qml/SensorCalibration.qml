@@ -51,16 +51,16 @@ Rectangle {
       Item {
        Layout.preferredWidth:170;Layout.preferredHeight:170
        Rectangle{anchors.centerIn:parent;width:150;height:150;radius:75;color:"transparent";border.color:"#29475a";border.width:2}
-       Repeater {model:12;delegate:Rectangle{width:3;height:10;radius:2;color:"#39d6a2";x:83+Math.cos(index*Math.PI/6)*69-width/2;y:83+Math.sin(index*Math.PI/6)*69-height/2}}
-       Rectangle{width:66;height:66;radius:33;anchors.centerIn:parent;color:"#203d4a";border.color:"#39d6a2";border.width:2;Label{anchors.centerIn:parent;text:"GPS";color:"white";font.bold:true};RotationAnimation on rotation{from:0;to:360;duration:6500;loops:Animation.Infinite}}
+       Repeater {model:12;delegate:Rectangle{width:3;height:10;radius:2;color:"#ef4444";x:83+Math.cos(index*Math.PI/6)*69-width/2;y:83+Math.sin(index*Math.PI/6)*69-height/2}}
+       Rectangle{width:66;height:66;radius:33;anchors.centerIn:parent;color:"#3a2028";border.color:"#ef4444";border.width:2;Label{anchors.centerIn:parent;text:"GPS";color:"white";font.bold:true};RotationAnimation on rotation{from:0;to:360;duration:6500;loops:Animation.Infinite}}
       }
       Label{text:"GNSS ACQUISITION";color:"#91a4b7";font.bold:true;Layout.alignment:Qt.AlignHCenter}
       Label{text:"Decorative animation";color:"#91a4b7";font.pixelSize:10;Layout.alignment:Qt.AlignHCenter}
      }
      ColumnLayout {
       Layout.fillWidth:true
-      Label{text:"Live: "+telemetry.gpsStatus;color:telemetry.gpsHealthy?"#39d6a2":"#e5b76b";font.bold:true;wrapMode:Text.Wrap;Layout.fillWidth:true}
-      Label{text:"Step "+(gpsStep+1)+" of 4";color:"#39d6a2";font.bold:true}
+      Label{text:"Live: "+telemetry.gpsStatus;color:telemetry.gpsHealthy?"#ef4444":"#e5b76b";font.bold:true;wrapMode:Text.Wrap;Layout.fillWidth:true}
+      Label{text:"Step "+(gpsStep+1)+" of 4";color:"#ef4444";font.bold:true}
       Label{text:root.gpsTitle();color:"white";font.pixelSize:21;font.bold:true;wrapMode:Text.Wrap}
       Label{text:root.gpsText();color:"#c4d1dc";wrapMode:Text.Wrap;Layout.fillWidth:true}
       ProgressBar{Layout.fillWidth:true;from:0;to:4;value:gpsStep+1}
@@ -84,15 +84,15 @@ Rectangle {
        Layout.preferredWidth:170;Layout.preferredHeight:170
        Rectangle{anchors.centerIn:parent;width:150;height:150;radius:75;color:"transparent";border.color:"#29475a";border.width:2}
        Label{text:"N";color:"#e5b76b";font.bold:true;anchors.horizontalCenter:parent.horizontalCenter;y:2}
-       Rectangle{width:8;height:120;radius:4;anchors.centerIn:parent;color:"transparent";Rectangle{width:6;height:56;radius:3;anchors.horizontalCenter:parent.horizontalCenter;y:2;color:"#e5b76b"};Rectangle{width:6;height:56;radius:3;anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;color:"#39d6a2"};RotationAnimation on rotation{from:0;to:360;duration:9000;loops:Animation.Infinite}}
+       Rectangle{width:8;height:120;radius:4;anchors.centerIn:parent;color:"transparent";Rectangle{width:6;height:56;radius:3;anchors.horizontalCenter:parent.horizontalCenter;y:2;color:"#e5b76b"};Rectangle{width:6;height:56;radius:3;anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;color:"#ef4444"};RotationAnimation on rotation{from:0;to:360;duration:9000;loops:Animation.Infinite}}
       }
       Label{text:"COMPASS ORIENTATION";color:"#91a4b7";font.bold:true;Layout.alignment:Qt.AlignHCenter}
       Label{text:"Illustrative animation";color:"#91a4b7";font.pixelSize:10;Layout.alignment:Qt.AlignHCenter}
      }
      ColumnLayout {
       Layout.fillWidth:true
-      Label{text:"Live: "+telemetry.compassStatus;color:telemetry.compassHealthy?"#39d6a2":"#e5b76b";font.bold:true;wrapMode:Text.Wrap;Layout.fillWidth:true}
-      Label{text:"Step "+(compassStep+1)+" of 4";color:"#39d6a2";font.bold:true}
+      Label{text:"Live: "+telemetry.compassStatus;color:telemetry.compassHealthy?"#ef4444":"#e5b76b";font.bold:true;wrapMode:Text.Wrap;Layout.fillWidth:true}
+      Label{text:"Step "+(compassStep+1)+" of 4";color:"#ef4444";font.bold:true}
       Label{text:root.compassTitle();color:"white";font.pixelSize:21;font.bold:true;wrapMode:Text.Wrap}
       Label{text:root.compassText();color:"#c4d1dc";wrapMode:Text.Wrap;Layout.fillWidth:true}
       ProgressBar{Layout.fillWidth:true;from:0;to:4;value:compassStep+1}
