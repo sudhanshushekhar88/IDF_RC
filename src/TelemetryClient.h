@@ -16,6 +16,10 @@ class TelemetryClient final : public QObject {
     Q_PROPERTY(bool gpsFresh READ gpsFresh NOTIFY telemetryChanged)
     Q_PROPERTY(bool positionFresh READ positionFresh NOTIFY telemetryChanged)
     Q_PROPERTY(bool batteryFresh READ batteryFresh NOTIFY telemetryChanged)
+    Q_PROPERTY(bool heartbeatHealthy READ heartbeatHealthy NOTIFY telemetryChanged)
+    Q_PROPERTY(bool gpsHealthy READ gpsHealthy NOTIFY telemetryChanged)
+    Q_PROPERTY(bool compassHealthy READ compassHealthy NOTIFY telemetryChanged)
+    Q_PROPERTY(bool batteryHealthy READ batteryHealthy NOTIFY telemetryChanged)
     Q_PROPERTY(QString gpsStatus READ gpsStatus NOTIFY telemetryChanged)
     Q_PROPERTY(QString compassStatus READ compassStatus NOTIFY telemetryChanged)
     Q_PROPERTY(QString heartbeatStatus READ heartbeatStatus NOTIFY telemetryChanged)
@@ -43,6 +47,10 @@ public:
     bool gpsFresh() const { return fresh(m_gpsAt); }
     bool positionFresh() const { return fresh(m_positionAt); }
     bool batteryFresh() const { return fresh(m_batteryAt); }
+    bool heartbeatHealthy() const { return heartbeatFresh(); }
+    bool gpsHealthy() const { return gpsFresh() && m_gpsFixType >= GPS_FIX_TYPE_3D_FIX; }
+    bool compassHealthy() const;
+    bool batteryHealthy() const { return batteryFresh(); }
     QString gpsStatus() const;
     QString compassStatus() const;
     QString heartbeatStatus() const;
