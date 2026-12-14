@@ -1,0 +1,20 @@
+name: Android build
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: linux
+          target: android
+          arch: android_arm64_v8a
+          modules: qtmultimedia
+      - run: cmake -S . -B build
+      - run: cmake --build build --config Release
