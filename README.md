@@ -2,27 +2,33 @@
 
 Cross-platform ground-station foundation for Windows, Android and iOS.
 
-## Product baseline
+## Baseline
 - Qt 6 / QML / C++17
-- MAVLink v1/v2 telemetry ingestion (receive-only foundation)
-- RTSP video preview
-- Offline-capable map and position-display architecture
-- Flight-session logging and diagnostics
-- CI build matrix for Windows, Android and iOS
+- Official generated MAVLink C library common dialect for MAVLink v1/v2 framing and CRC-extra validation
+- UDP telemetry receive path
+- RTSP preview wiring via Qt Multimedia
+- Guided GPS/GNSS and compass calibration checklist UI (operator acknowledgement only)
+- Parser unit-test target and CI workflow across Ubuntu, Windows and macOS
 
-## Current maturity
-This is a starter foundation, not flight-ready software. UDP is receive-only and does not yet decode MAVLink. Do not label telemetry live until frame framing, CRC validation and freshness checks pass. Platform RTSP support and CI build kits require validation.
-
-This release excludes targeting, weapon release, autonomous attack and weaponized mission execution. Intended scope is lawful non-weaponized monitoring, testing and situational awareness.
-
-## Build prerequisites
-Qt 6.5+, CMake 3.21+, C++17 compiler, Qt Quick/Network/Multimedia. Use Qt Creator kits for Windows, Android or iOS. iOS builds require macOS/Xcode and signing.
-
+## Build
+Requires Qt 6.5+, CMake 3.21+ and C++17. Select the target platform kit in Qt Creator.
 ```bash
 cmake -S . -B build
 cmake --build build
 ```
 
-See [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).
+Run protocol tests independently:
+```bash
+cmake -S tests -B build-parser
+cmake --build build-parser
+ctest --test-dir build-parser --output-on-failure
+```
 
-The repository includes GPL-3.0. Review Qt module and third-party licensing before distributing binaries.
+## Calibration UI limitations
+The GPS and compass screens provide animated visual guidance and operator checklists. They do not issue calibration commands, read calibration completion state, or simulate hardware success. A future device integration must surface authoritative controller status and manufacturer-approved calibration workflow.
+
+## Parser status
+The UDP receive path now routes bytes through the generated MAVLink parser. Only complete frames accepted by that parser are counted as valid. The CI smoke test exercises a valid heartbeat, a checksum-corrupted frame and recovery with a subsequent valid frame. Platform/hardware validation remains necessary.
+
+## Scope
+Non-weaponized monitoring, testing and situational awareness. No targeting, weapon release, autonomous attack or weaponized mission execution.
