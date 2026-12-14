@@ -1,42 +1,21 @@
 # Version 1 Engineering Roadmap
 
-## 1. Protocol correctness
-- [ ] Integrate official MAVLink generated C headers and dialect.
-- [ ] Implement MAVLink v1/v2 framing and CRC-extra validation.
-- [ ] Optional signature verification.
-- [ ] Unit tests: valid, bad CRC, truncated, unknown ID, mixed streams.
-- [ ] Parser/packet counters and source-system identification.
+## Completed in this branch
+- [x] Integrate generated MAVLink C library common dialect.
+- [x] Route UDP bytes through MAVLink frame parser.
+- [x] Add CRC parser smoke test and cross-platform CI workflow.
+- [x] Add animated GPS/GNSS and compass operator-guidance checklists.
 
-## 2. Telemetry models
-- [ ] Heartbeat and vehicle identity/status.
-- [ ] GPS/global position, altitude and ground speed.
-- [ ] Battery voltage/current/remaining where reported.
-- [ ] Receive timestamps and stale-data state.
-- [ ] Explicit units and unavailable values.
+## Remaining engineering work
+1. Add typed, CRC-validated decoders for approved telemetry messages (heartbeat, GPS, global position, battery).
+2. Add per-field timestamps, source IDs and stale-data handling.
+3. Validate RTSP codecs/backends on physical Windows, Android and iOS devices.
+4. Add offline map cache/provider with licensing review.
+5. Add versioned flight logs, export and diagnostic metrics.
+6. Verify Windows/Android/iOS package pipelines, signing and device smoke tests.
 
-## 3. RTSP cross-platform validation
-- [ ] Windows: transport, codec, reconnect, long playback.
-- [ ] Android: network permissions and codec/backend matrix.
-- [ ] iOS: network permissions, compatibility and platform constraints.
-- [ ] Document supported stream formats and limitations.
+## Calibration integration gate
+The current calibration UI is guidance-only. Any future hardware integration must use the flight-controller manufacturer's documented process, require explicit operator action, read back authoritative completion/error status and never infer success from elapsed animation time.
 
-## 4. Offline maps
-- [ ] Select tile format/provider and licensing.
-- [ ] Offline package import/cache.
-- [ ] Render position only from fresh valid telemetry.
-- [ ] Show cache coverage and stale-position warning.
-
-## 5. Logs and diagnostics
-- [ ] Versioned bounded local log format.
-- [ ] Session and diagnostic export.
-- [ ] Packet rate, parser error and data-age dashboard.
-- [ ] RTSP state and reconnect diagnostics.
-
-## 6. Build/release pipelines
-- [ ] Windows CI build/package.
-- [ ] Android CI build and signed-release configuration.
-- [ ] iOS CI build on macOS with signing configuration.
-- [ ] Dependency/license scan and unit tests.
-- [ ] Physical-device smoke tests.
-
-Acceptance: no telemetry value is labelled live before CRC and freshness validation; RTSP verified on real devices per platform; map licensing reviewed.
+## Parser acceptance
+Test valid v1/v2 frames, CRC failures, truncated frames, unknown message IDs and parser recovery. Do not display telemetry as live until decoding and freshness checks pass.
