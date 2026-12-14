@@ -4,7 +4,8 @@ import QtQuick.Layouts
 
 Rectangle {
  id: root
- color:"#101a24"; radius:12
+ color:"#101a24"
+ radius:12
  property int gpsStep:0
  property int compassStep:0
  property bool gpsConfirmed:false
