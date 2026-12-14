@@ -1,0 +1,21 @@
+name: MAVLink CRC parser tests
+on:
+ push:
+  branches: [main, "feature/**"]
+ pull_request:
+ workflow_dispatch:
+jobs:
+ crc-tests:
+  strategy:
+   fail-fast: false
+   matrix:
+    os: [ubuntu-latest, windows-latest, macos-latest]
+  runs-on: ${{ matrix.os }}
+  steps:
+   - uses: actions/checkout@v4
+   - name: Configure parser tests
+     run: cmake -S tests -B build-parser -DCMAKE_BUILD_TYPE=Release
+   - name: Build parser tests
+     run: cmake --build build-parser --config Release
+   - name: Run CRC tests
+     run: ctest --test-dir build-parser -C Release --output-on-failure
