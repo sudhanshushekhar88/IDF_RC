@@ -19,7 +19,7 @@ jobs:
           target: ios
           arch: ios
           # Explicitly install the declarative and Quick Controls modules used by CMake.
-          modules: "qtdeclarative;qtquickcontrols2;qtmultimedia"
+          modules: "qtdeclarative qtquickcontrols2 qtmultimedia"
           aqtversion: "==3.3.*"
       - name: Verify Qt iOS CMake packages
         shell: bash
