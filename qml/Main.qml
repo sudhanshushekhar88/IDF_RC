@@ -74,10 +74,10 @@ ApplicationWindow {
       ColumnLayout {
        anchors.fill:parent; anchors.margins:14
        Label{text:"FLIGHT CONTROLLER";color:"white";font.bold:true;font.pixelSize:16}
-       Label{text:telemetry.heartbeatStatus;color:telemetry.heartbeatFresh?accent:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
-       Label{text:"GPS: "+telemetry.gpsStatus;color:telemetry.gpsFresh?accent:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
-       Label{text:"Compass: "+telemetry.compassStatus;color:telemetry.compassStatus.indexOf("HEALTHY")>=0?accent:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
-       Label{text:"Battery: "+telemetry.batteryStatus;color:telemetry.batteryFresh?accent:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
+       Label{text:telemetry.heartbeatStatus;color:telemetry.heartbeatHealthy?accent:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
+       Label{text:"GPS: "+telemetry.gpsStatus;color:telemetry.gpsHealthy?accent:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
+       Label{text:"Compass: "+telemetry.compassStatus;color:telemetry.compassHealthy?accent:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
+       Label{text:"Battery: "+telemetry.batteryStatus;color:telemetry.batteryHealthy?accent:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
        Label{text:"Position: "+(telemetry.positionFresh?telemetry.latitude.toFixed(6)+", "+telemetry.longitude.toFixed(6):"stale");color:"white";wrapMode:Text.Wrap;Layout.fillWidth:true}
        Label{text:"Valid frames: "+telemetry.validFrames+" · Rejected: "+telemetry.rejectedFrames;color:muted;wrapMode:Text.Wrap;Layout.fillWidth:true}
        RowLayout {
@@ -95,14 +95,14 @@ ApplicationWindow {
      Label{text:"LIVE SENSOR HEALTH";color:"white";font.pixelSize:22;font.bold:true}
      Label{text:"Status is derived only from CRC-validated MAVLink messages. Missing or stale fields are never shown as healthy.";color:"#e5b76b";wrapMode:Text.Wrap;Layout.fillWidth:true}
      Label{text:"GNSS";color:muted;font.bold:true}
-     Label{text:telemetry.gpsStatus;color:telemetry.gpsFresh?accent:"#e5b76b";font.pixelSize:20}
+     Label{text:telemetry.gpsStatus;color:telemetry.gpsHealthy?accent:"#e5b76b";font.pixelSize:20}
      Label{text:"Fix type: "+telemetry.gpsFixType+" · Satellites: "+telemetry.satellites;color:"white"}
      Label{text:"Compass / magnetometer";color:muted;font.bold:true}
-     Label{text:telemetry.compassStatus;color:telemetry.compassStatus.indexOf("HEALTHY")>=0?accent:"#e5b76b";font.pixelSize:20;wrapMode:Text.Wrap}
+     Label{text:telemetry.compassStatus;color:telemetry.compassHealthy?accent:"#e5b76b";font.pixelSize:20;wrapMode:Text.Wrap}
      Label{text:"Controller heartbeat";color:muted;font.bold:true}
-     Label{text:telemetry.heartbeatStatus;color:telemetry.heartbeatFresh?accent:"#e5b76b";font.pixelSize:18;wrapMode:Text.Wrap}
+     Label{text:telemetry.heartbeatStatus;color:telemetry.heartbeatHealthy?accent:"#e5b76b";font.pixelSize:18;wrapMode:Text.Wrap}
      Label{text:"Battery";color:muted;font.bold:true}
-     Label{text:telemetry.batteryStatus;color:telemetry.batteryFresh?accent:"#e5b76b";font.pixelSize:18}
+     Label{text:telemetry.batteryStatus;color:telemetry.batteryHealthy?accent:"#e5b76b";font.pixelSize:18}
      Item{Layout.fillHeight:true}
     }
    }
