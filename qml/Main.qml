@@ -84,7 +84,7 @@ ApplicationWindow {
      }
     }
    }
-   SensorCalibration { Layout.fillWidth:true; Layout.fillHeight:true }
+   Loader { Layout.fillWidth:true; Layout.fillHeight:true; source:"qrc:/qml/SensorCalibration.qml" }
    Rectangle {
     color:panel; radius:12
     ColumnLayout {
