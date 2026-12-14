@@ -1,4 +1,4 @@
-name: Windows build
+name: Windows desktop build and package
 on:
   push:
     branches: [main, "feature/**"]
@@ -16,5 +16,17 @@ jobs:
           target: desktop
           arch: win64_msvc2022_64
           modules: qtmultimedia
-      - run: cmake -S . -B build
-      - run: cmake --build build --config Release
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Install and deploy Qt runtime
+        run: cmake --install build --prefix package --config Release
+      - name: Archive executable
+        shell: pwsh
+        run: Compress-Archive -Path package/* -DestinationPath IDF-FLY-RC-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IDF-FLY-RC-Windows-x64
+          path: IDF-FLY-RC-Windows-x64.zip
+          if-no-files-found: error
