@@ -34,12 +34,12 @@ std::vector<uint8_t> heartbeat(unsigned version) {
     return bytes;
 }
 
-std::vector<uint8_t> sysTimeFrame() {
+std::vector<uint8_t> systemTimeFrame() {
     constexpr uint8_t channel = MAVLINK_COMM_1;
     mavlink_set_proto_version(channel, 2);
 
     mavlink_message_t message{};
-    mavlink_msg_sys_time_pack_chan(
+    mavlink_msg_system_time_pack_chan(
         42, 17, channel, &message, 1700000000000000ULL, 123456U);
 
     std::vector<uint8_t> bytes(MAVLINK_MAX_PACKET_LEN);
@@ -155,11 +155,11 @@ void testGarbageBetweenFrames() {
 
 void testValidUnhandledCommonMessageIsParsed() {
     MavlinkFrameParser parser;
-    const auto frame = sysTimeFrame();
+    const auto frame = systemTimeFrame();
 
-    // SYS_TIME is valid common-dialect traffic but has no TelemetryClient
+    // SYSTEM_TIME is valid common-dialect traffic but has no TelemetryClient
     // decoder case. This verifies framing only, not decoder behaviour.
-    CHECK(feed(parser, frame, 2, MAVLINK_MSG_ID_SYS_TIME) == 1);
+    CHECK(feed(parser, frame, 2, MAVLINK_MSG_ID_SYSTEM_TIME) == 1);
     CHECK(parser.validFrames() == 1);
 }
 } // namespace
