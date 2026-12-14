@@ -8,10 +8,7 @@ FetchContent_Declare(mavlink_c_library
  GIT_TAG master
  GIT_SHALLOW TRUE
 )
-FetchContent_GetProperties(mavlink_c_library)
-if(NOT mavlink_c_library_POPULATED)
- FetchContent_Populate(mavlink_c_library)
-endif()
+FetchContent_MakeAvailable(mavlink_c_library)
 add_executable(mavlink_crc_tests mavlink_crc_tests.cpp ../src/MavlinkFrameParser.cpp)
 target_include_directories(mavlink_crc_tests PRIVATE ${mavlink_c_library_SOURCE_DIR} ../src)
 enable_testing()
