@@ -19,13 +19,14 @@ jobs:
       - name: Install Android SDK and NDK
         shell: pwsh
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.1" "ndk;26.1.10909125"
-      - uses: jurplel/install-qt-action@v4
+      - uses: jurplel/install-qt-action@v4.4.1
         with:
           version: "6.8.3"
           host: all_os
           target: android
           arch: android_arm64_v8a
           autodesktop: true
+          aqtversion: '==3.3.*'
           modules: qtmultimedia
       - name: Configure Android arm64
         shell: pwsh
