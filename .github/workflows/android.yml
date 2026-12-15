@@ -16,5 +16,28 @@ jobs:
           target: android
           arch: android_arm64_v8a
           modules: qtmultimedia
-      - run: cmake -S . -B build
-      - run: cmake --build build --config Release
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Qt 6.8.3 compatible Android toolchain
+        shell: bash
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.1" "ndk;26.1.10909125"
+      - name: Configure Android build
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "Android SDK root was not provided by setup-android" >&2
+            exit 1
+          fi
+          QT_NDK="$SDK_ROOT/ndk/26.1.10909125"
+          if [[ ! -f "$QT_NDK/build/cmake/android.toolchain.cmake" ]]; then
+            echo "Expected Android NDK toolchain was not installed at $QT_NDK" >&2
+            exit 1
+          fi
+          "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build \
+            -DANDROID_SDK_ROOT="$SDK_ROOT" \
+            -DANDROID_NDK_ROOT="$QT_NDK" \
+            -DANDROID_PLATFORM=android-28
+      - name: Build Android target
+        run: cmake --build build --config Release --parallel
