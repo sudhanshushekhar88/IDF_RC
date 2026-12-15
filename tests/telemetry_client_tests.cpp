@@ -39,7 +39,7 @@ mavlink_message_t gpsMessage() {
     mavlink_msg_gps_raw_int_pack_chan(
         42, 17, MAVLINK_COMM_1, &message, 1700000000000ULL,
         GPS_FIX_TYPE_3D_FIX, 283456789, 773456789, 245000,
-        120, 450, 900, 0, 12);
+        120, 450, 900, 0, 12, 0, 0, 0, 0, 0, 0);
     return message;
 }
 
