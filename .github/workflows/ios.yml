@@ -16,5 +16,7 @@ jobs:
           target: ios
           arch: ios
           modules: qtmultimedia
-      - run: cmake -S . -B build -DCMAKE_SYSTEM_NAME=iOS
-      - run: cmake --build build --config Release
+      - name: Configure iOS Xcode project
+        run: "$QT_ROOT_DIR/bin/qt-cmake" -G Xcode -S . -B build
+      - name: Build iOS target
+        run: cmake --build build --config Release --parallel
