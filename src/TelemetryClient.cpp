@@ -24,6 +24,50 @@ QString fixName(int fix) {
     default: return "Unknown fix";
     }
 }
+QString autopilotName(uint8_t autopilot) {
+    // MAV_AUTOPILOT enum values from the MAVLink common dialect.
+    switch (autopilot) {
+    case 3: return "ArduPilot";
+    case 12: return "PX4";
+    default: return QString("Other / unsupported autopilot (%1)").arg(autopilot);
+    }
+}
+QString vehicleTypeName(uint8_t type) {
+    // MAV_TYPE enum values from the MAVLink common dialect.
+    switch (type) {
+    case 1: return "Fixed-wing";
+    case 2: return "Quadrotor";
+    case 3: return "Coaxial";
+    case 4: return "Helicopter";
+    case 13: return "Hexarotor";
+    case 14: return "Octorotor";
+    case 15: return "Tricopter";
+    case 19: return "VTOL duorotor";
+    case 20: return "VTOL quadrotor";
+    case 21: return "VTOL tiltrotor";
+    case 22: return "VTOL reserved type 2";
+    case 23: return "VTOL reserved type 3";
+    case 24: return "VTOL reserved type 4";
+    case 25: return "VTOL reserved type 5";
+    case 29: return "Dodecarotor";
+    case 35: return "Decarotor";
+    case 43: return "Generic multirotor";
+    default: return QString("Unknown MAV_TYPE (%1)").arg(type);
+    }
+}
+QString vehicleClassName(uint8_t type) {
+    switch (type) {
+    case 1: return "Fixed-wing";
+    case 19: case 20: case 21: case 22: case 23: case 24: case 25:
+        return "VTOL";
+    case 2: case 13: case 14: case 15: case 29: case 35: case 43:
+        return "Multicopter";
+    case 3: case 4:
+        return "Rotorcraft";
+    default:
+        return "Other / unknown vehicle class";
+    }
+}
 double normalizeHeading(double degrees) {
     degrees = std::fmod(degrees, 360.0);
     return degrees < 0.0 ? degrees + 360.0 : degrees;
@@ -71,7 +115,8 @@ QString TelemetryClient::compassStatus() const {
 }
 QString TelemetryClient::heartbeatStatus() const {
     if (!heartbeatFresh()) return "STALE / DISCONNECTED";
-    return QString("ONLINE · sys %1 comp %2 · %3").arg(m_systemId).arg(m_componentId).arg(m_vehicleType);
+    return QString("ONLINE · sys %1 comp %2 · %3 · %4")
+        .arg(m_systemId).arg(m_componentId).arg(m_autopilotName).arg(m_vehicleClassName);
 }
 QString TelemetryClient::batteryStatus() const {
     if (!batteryFresh()) return "STALE / NO BATTERY DATA";
@@ -128,7 +173,9 @@ void TelemetryClient::decode(const mavlink_message_t &msg) {
     case MAVLINK_MSG_ID_HEARTBEAT: {
         mavlink_heartbeat_t d{}; mavlink_msg_heartbeat_decode(&msg, &d);
         m_heartbeatAt = now;
-        m_vehicleType = QString("type %1 · autopilot %2 · state %3").arg(d.type).arg(d.autopilot).arg(d.system_status);
+        m_autopilotName = autopilotName(d.autopilot);
+        m_vehicleClassName = vehicleClassName(d.type);
+        m_vehicleTypeName = vehicleTypeName(d.type);
         break;
     }
     case MAVLINK_MSG_ID_GPS_RAW_INT: {
@@ -205,6 +252,8 @@ void TelemetryClient::appendLog(const mavlink_message_t &msg) {
     QJsonObject row{
         {"timestamp_utc", QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)},
         {"system_id", int(msg.sysid)}, {"component_id", int(msg.compid)}, {"message_id", int(msg.msgid)},
+        {"autopilot", m_autopilotName}, {"vehicle_class", m_vehicleClassName},
+        {"vehicle_type", m_vehicleTypeName},
         {"latitude", m_latitude}, {"longitude", m_longitude}, {"altitude_m", m_altitude},
         {"relative_altitude_m", m_relativeAltitude}, {"ground_speed_mps", m_groundSpeed},
         {"heading_deg", m_heading}, {"heading_fresh", headingFresh()},
