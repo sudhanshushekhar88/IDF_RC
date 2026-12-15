@@ -1,5 +1,8 @@
 name: iOS unsigned build
 on:
+  push:
+    branches: [main, "build/**"]
+  pull_request:
   workflow_dispatch:
 jobs:
   build:
