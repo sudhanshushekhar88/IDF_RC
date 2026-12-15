@@ -21,7 +21,7 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Install and deploy Qt runtime
-        run: cmake --install build --prefix package --config Release
+        run: cmake --install build --prefix "$env:GITHUB_WORKSPACE/package" --config Release
       - name: Archive executable
         shell: pwsh
         run: Compress-Archive -Path package/* -DestinationPath IDF-FLY-RC-Windows-x64.zip
