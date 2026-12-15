@@ -1,5 +1,8 @@
 name: MAVLink CRC parser tests
 on:
+  push:
+    branches: [main, "build/**"]
+  pull_request:
   workflow_dispatch:
 jobs:
  crc-tests:
