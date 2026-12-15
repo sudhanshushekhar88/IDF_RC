@@ -20,6 +20,7 @@ jobs:
           aqtversion: "==3.3.*"
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
       - name: Deploy Qt frameworks and QML imports
         run: |
           APP="build/IDF_FLY_RC.app"
