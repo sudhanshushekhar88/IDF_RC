@@ -82,6 +82,21 @@ jobs:
           echo "::error::Qt6BundledLibpngConfig.cmake is absent from both target and host Qt installations"
           find "$QT_ROOT_DIR/lib/cmake" "$QT_HOST_PATH/lib/cmake" -maxdepth 4 -iname '*png*' -print || true
           exit 1
+      - name: Locate Qt bundled HarfBuzz CMake package
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for root in "$QT_ROOT_DIR" "$QT_HOST_PATH"; do
+            candidate="$(find "$root/lib/cmake" -maxdepth 4 -name Qt6BundledHarfbuzzConfig.cmake -print -quit 2>/dev/null || true)"
+            if [[ -n "$candidate" ]]; then
+              echo "Qt6BundledHarfbuzz_DIR=$(dirname "$candidate")" >> "$GITHUB_ENV"
+              echo "Found bundled HarfBuzz CMake package: $candidate"
+              exit 0
+            fi
+          done
+          echo "::error::Qt6BundledHarfbuzzConfig.cmake is absent from both target and host Qt installations"
+          find "$QT_ROOT_DIR/lib/cmake" "$QT_HOST_PATH/lib/cmake" -maxdepth 4 -iname '*harfbuzz*' -print || true
+          exit 1
       - name: Configure unsigned iOS arm64
         run: |
           cmake -S . -B build-ios -G Xcode \
@@ -96,6 +111,7 @@ jobs:
             -DQt6BundledPcre2_DIR="$Qt6BundledPcre2_DIR" \
             -DQt6EntryPointPrivate_DIR="$Qt6EntryPointPrivate_DIR" \
             -DQt6BundledLibpng_DIR="$Qt6BundledLibpng_DIR" \
+            -DQt6BundledHarfbuzz_DIR="$Qt6BundledHarfbuzz_DIR" \
             -DQt6Quick_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Quick" \
             -DQt6QuickControls2_DIR="$QT_ROOT_DIR/lib/cmake/Qt6QuickControls2" \
             -DQt6Network_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Network" \
