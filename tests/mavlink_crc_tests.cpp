@@ -155,7 +155,7 @@ void testGarbageBetweenFrames() {
 
 void testValidUnhandledCommonMessageIsParsed() {
     MavlinkFrameParser parser;
-    const auto frame = sysTimeFrame();
+    const auto frame = systemTimeFrame();
 
     // SYSTEM_TIME is valid common-dialect traffic but has no TelemetryClient
     // decoder case. This verifies framing only, not decoder behaviour.
