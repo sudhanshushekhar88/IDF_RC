@@ -16,9 +16,10 @@ qt_standard_project_setup()
 qt_add_executable(IDF_FLY_RC
  src/main.cpp
  src/TelemetryClient.cpp src/TelemetryClient.h
+ src/OfflineMapController.cpp src/OfflineMapController.h src/MapGeometry.h
  src/MavlinkFrameParser.cpp src/MavlinkFrameParser.h
 )
-qt_add_resources(IDF_FLY_RC "app_resources" PREFIX "/" FILES qml/Main.qml qml/SensorCalibration.qml)
+qt_add_resources(IDF_FLY_RC "app_resources" PREFIX "/" FILES qml/Main.qml qml/SensorCalibration.qml src/VehicleMap.qml)
 target_include_directories(IDF_FLY_RC PRIVATE ${mavlink_c_library_SOURCE_DIR})
 target_link_libraries(IDF_FLY_RC PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Multimedia)
 if(WIN32 OR APPLE)
