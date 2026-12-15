@@ -116,6 +116,8 @@ ApplicationWindow {
                             anchors.margins: 14
                             Label { text: "VEHICLE STATUS"; color: "white"; font.bold: true; font.pixelSize: 16 }
                             Label { text: telemetry.heartbeatStatus; color: telemetry.heartbeatFresh ? "#58d68d" : "#e5b76b"; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                            Label { text: "Firmware: " + (telemetry.heartbeatFresh ? telemetry.autopilotName : "--"); color: telemetry.heartbeatFresh ? "white" : "#e5b76b"; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                            Label { text: "Vehicle: " + (telemetry.heartbeatFresh ? telemetry.vehicleClassName + " · " + telemetry.vehicleTypeName : "--"); color: telemetry.heartbeatFresh ? "white" : "#e5b76b"; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             Label { text: "GPS: " + telemetry.gpsStatus; color: telemetry.gpsHealthy ? "#58d68d" : "#e5b76b"; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             Label { text: "Compass: " + telemetry.compassStatus; color: telemetry.compassHealthy ? "#58d68d" : "#e5b76b"; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             Label { text: "Battery: " + telemetry.batteryStatus; color: telemetry.batteryHealthy ? "#58d68d" : "#e5b76b"; wrapMode: Text.Wrap; Layout.fillWidth: true }
