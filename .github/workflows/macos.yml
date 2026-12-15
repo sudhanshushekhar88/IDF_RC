@@ -1,8 +1,5 @@
 name: macOS desktop build and package
 on:
-  push:
-    branches: [main, "build/**"]
-  pull_request:
   workflow_dispatch:
 jobs:
   build:
