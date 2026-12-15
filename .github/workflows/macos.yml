@@ -21,7 +21,7 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Install and deploy Qt runtime
-        run: cmake --install build --prefix package --config Release
+        run: cmake --install build --prefix "$GITHUB_WORKSPACE/package" --config Release
       - name: Archive application bundle
         run: ditto -c -k --sequesterRsrc --keepParent package/IDF_FLY_RC.app IDF-FLY-RC-macOS.zip
       - uses: actions/upload-artifact@v4
