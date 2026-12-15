@@ -1,5 +1,8 @@
 name: Windows desktop build and package
 on:
+  push:
+    branches: [main, "build/**"]
+  pull_request:
   workflow_dispatch:
 jobs:
   build:
@@ -13,13 +16,16 @@ jobs:
           target: desktop
           arch: win64_msvc2022_64
           modules: qtmultimedia
-      - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Build
-        run: cmake --build build --config Release --parallel
-      - name: Install and deploy Qt runtime
-        run: cmake --install build --prefix package --config Release
-      - name: Archive executable
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Deploy Qt runtime
+        shell: pwsh
+        run: |
+          $prefix = Join-Path $env:GITHUB_WORKSPACE "package"
+          cmake --install build --prefix $prefix --config Release
+          if (-not (Test-Path (Join-Path $prefix "IDF_FLY_RC.exe"))) { throw "Executable missing" }
+      - name: Archive package
         shell: pwsh
         run: Compress-Archive -Path package/* -DestinationPath IDF-FLY-RC-Windows-x64.zip
       - uses: actions/upload-artifact@v4

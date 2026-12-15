@@ -1,17 +1,149 @@
-name: iOS build
+name: iOS unsigned build
 on:
+  push:
+    branches: [main, "build/**"]
+  pull_request:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - uses: jurplel/install-qt-action@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: jurplel/install-qt-action@v4.4.1
         with:
           version: "6.8.3"
           host: mac
           target: ios
           arch: ios
-          modules: qtmultimedia
-      - run: cmake -S . -B build -DCMAKE_SYSTEM_NAME=iOS
-      - run: cmake --build build --config Release
+          # Explicitly install the declarative and Quick Controls modules used by CMake.
+          modules: "qtmultimedia"
+          aqtversion: "==3.3.*"
+      - name: Verify Qt iOS CMake packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
+          echo "QT_HOST_PATH=$QT_HOST_PATH"
+          for module in Qt6 Qt6Core Qt6Gui Qt6Quick Qt6QuickControls2 Qt6Network Qt6Multimedia; do
+            config="$QT_ROOT_DIR/lib/cmake/$module/${module}Config.cmake"
+            if [[ ! -f "$config" ]]; then
+              echo "::error::Missing required Qt CMake package: $config"
+              find "$QT_ROOT_DIR/lib/cmake" -maxdepth 2 -iname "*${module#Qt6}*Config.cmake" -print || true
+              exit 1
+            fi
+            echo "Found $config"
+          done
+          sed -n '1,100p' "$QT_ROOT_DIR/lib/cmake/Qt6Quick/Qt6QuickConfig.cmake"
+      - name: Locate Qt bundled PCRE2 CMake package
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for root in "$QT_ROOT_DIR" "$QT_HOST_PATH"; do
+            candidate="$(find "$root/lib/cmake" -maxdepth 4 -name Qt6BundledPcre2Config.cmake -print -quit 2>/dev/null || true)"
+            if [[ -n "$candidate" ]]; then
+              echo "Qt6BundledPcre2_DIR=$(dirname "$candidate")" >> "$GITHUB_ENV"
+              echo "Found bundled PCRE2 CMake package: $candidate"
+              exit 0
+            fi
+          done
+          echo "::error::Qt6BundledPcre2Config.cmake is absent from both target and host Qt installations"
+          find "$QT_ROOT_DIR/lib/cmake" "$QT_HOST_PATH/lib/cmake" -maxdepth 4 -iname '*pcre*' -print || true
+          exit 1
+      - name: Locate Qt EntryPointPrivate CMake package
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for root in "$QT_ROOT_DIR" "$QT_HOST_PATH"; do
+            candidate="$(find "$root/lib/cmake" -maxdepth 4 -name Qt6EntryPointPrivateConfig.cmake -print -quit 2>/dev/null || true)"
+            if [[ -n "$candidate" ]]; then
+              echo "Qt6EntryPointPrivate_DIR=$(dirname "$candidate")" >> "$GITHUB_ENV"
+              echo "Found Qt EntryPointPrivate CMake package: $candidate"
+              exit 0
+            fi
+          done
+          echo "::error::Qt6EntryPointPrivateConfig.cmake is absent from both target and host Qt installations"
+          find "$QT_ROOT_DIR/lib/cmake" "$QT_HOST_PATH/lib/cmake" -maxdepth 4 -iname '*EntryPointPrivate*' -print || true
+          exit 1
+      - name: Locate Qt bundled Libpng CMake package
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for root in "$QT_ROOT_DIR" "$QT_HOST_PATH"; do
+            candidate="$(find "$root/lib/cmake" -maxdepth 4 -name Qt6BundledLibpngConfig.cmake -print -quit 2>/dev/null || true)"
+            if [[ -n "$candidate" ]]; then
+              echo "Qt6BundledLibpng_DIR=$(dirname "$candidate")" >> "$GITHUB_ENV"
+              echo "Found bundled Libpng CMake package: $candidate"
+              exit 0
+            fi
+          done
+          echo "::error::Qt6BundledLibpngConfig.cmake is absent from both target and host Qt installations"
+          find "$QT_ROOT_DIR/lib/cmake" "$QT_HOST_PATH/lib/cmake" -maxdepth 4 -iname '*png*' -print || true
+          exit 1
+      - name: Locate Qt bundled HarfBuzz CMake package
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for root in "$QT_ROOT_DIR" "$QT_HOST_PATH"; do
+            candidate="$(find "$root/lib/cmake" -maxdepth 4 -name Qt6BundledHarfbuzzConfig.cmake -print -quit 2>/dev/null || true)"
+            if [[ -n "$candidate" ]]; then
+              echo "Qt6BundledHarfbuzz_DIR=$(dirname "$candidate")" >> "$GITHUB_ENV"
+              echo "Found bundled HarfBuzz CMake package: $candidate"
+              exit 0
+            fi
+          done
+          echo "::error::Qt6BundledHarfbuzzConfig.cmake is absent from both target and host Qt installations"
+          find "$QT_ROOT_DIR/lib/cmake" "$QT_HOST_PATH/lib/cmake" -maxdepth 4 -iname '*harfbuzz*' -print || true
+          exit 1
+      - name: Locate Qt bundled Freetype CMake package
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for root in "$QT_ROOT_DIR" "$QT_HOST_PATH"; do
+            candidate="$(find "$root/lib/cmake" -maxdepth 4 -name Qt6BundledFreetypeConfig.cmake -print -quit 2>/dev/null || true)"
+            if [[ -n "$candidate" ]]; then
+              echo "Qt6BundledFreetype_DIR=$(dirname "$candidate")" >> "$GITHUB_ENV"
+              echo "Found bundled Freetype CMake package: $candidate"
+              exit 0
+            fi
+          done
+          echo "::error::Qt6BundledFreetypeConfig.cmake is absent from both target and host Qt installations"
+          find "$QT_ROOT_DIR/lib/cmake" "$QT_HOST_PATH/lib/cmake" -maxdepth 4 -iname '*freetype*' -print || true
+          exit 1
+      - name: Configure unsigned iOS arm64
+        run: |
+          cmake -S . -B build-ios -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR;$QT_HOST_PATH" \
+            -DQt6_DIR="$QT_ROOT_DIR/lib/cmake/Qt6" \
+            -DQt6Core_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Core" \
+            -DQt6Gui_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Gui" \
+            -DQt6BundledPcre2_DIR="$Qt6BundledPcre2_DIR" \
+            -DQt6EntryPointPrivate_DIR="$Qt6EntryPointPrivate_DIR" \
+            -DQt6BundledLibpng_DIR="$Qt6BundledLibpng_DIR" \
+            -DQt6BundledHarfbuzz_DIR="$Qt6BundledHarfbuzz_DIR" \
+            -DQt6BundledFreetype_DIR="$Qt6BundledFreetype_DIR" \
+            -DQt6Quick_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Quick" \
+            -DQt6QuickControls2_DIR="$QT_ROOT_DIR/lib/cmake/Qt6QuickControls2" \
+            -DQt6Network_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Network" \
+            -DQt6Multimedia_DIR="$QT_ROOT_DIR/lib/cmake/Qt6Multimedia" \
+            -DQT_HOST_PATH="$QT_HOST_PATH" \
+            -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
+            -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO
+      - name: Build unsigned iOS app
+        run: cmake --build build-ios --config Release -- -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+      - name: Package unsigned iOS app
+        run: |
+          APP="$(find build-ios -name '*.app' -type d | head -n 1)"
+          test -n "$APP"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" IDF-FLY-RC-iOS-unsigned-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IDF-FLY-RC-iOS-unsigned-arm64
+          path: IDF-FLY-RC-iOS-unsigned-arm64.zip
+          if-no-files-found: error
