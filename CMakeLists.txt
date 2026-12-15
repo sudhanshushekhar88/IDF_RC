@@ -16,14 +16,21 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network Multimedia
 qt_standard_project_setup()
 qt_add_executable(IDF_FLY_RC
  src/main.cpp
+ src/OfflineMapController.cpp src/OfflineMapController.h src/MapGeometry.h
  src/TelemetryClient.cpp src/TelemetryClient.h
  src/MavlinkFrameParser.cpp src/MavlinkFrameParser.h
 )
-qt_add_resources(IDF_FLY_RC "app_resources" PREFIX "/" FILES qml/Main.qml qml/SensorCalibration.qml)
+qt_add_resources(IDF_FLY_RC "app_resources" PREFIX "/" FILES qml/Main.qml qml/SensorCalibration.qml src/VehicleMap.qml)
 target_include_directories(IDF_FLY_RC PRIVATE ${mavlink_c_library_SOURCE_DIR})
 target_link_libraries(IDF_FLY_RC PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Multimedia)
 if(BUILD_TESTING AND NOT ANDROID AND NOT IOS)
  include(cmake/TelemetryClientTests.cmake)
+endif()
+
+if(BUILD_TESTING AND NOT ANDROID AND NOT IOS)
+ add_executable(map_geometry_tests tests/map_geometry_tests.cpp)
+ target_include_directories(map_geometry_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+ add_test(NAME map_geometry_tests COMMAND map_geometry_tests)
 endif()
 
 if(APPLE)

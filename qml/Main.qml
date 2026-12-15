@@ -50,6 +50,7 @@ ApplicationWindow {
                 Button { text: "Sensor Health"; Layout.fillWidth: true; onClicked: pages.currentIndex = 2 }
                 Button { text: "Calibration Guide"; Layout.fillWidth: true; onClicked: pages.currentIndex = 3 }
                 Button { text: "Diagnostics & Logs"; Layout.fillWidth: true; onClicked: pages.currentIndex = 4 }
+                Button { text: "Offline Vehicle Map"; Layout.fillWidth: true; onClicked: pages.currentIndex = 5 }
                 Item { Layout.fillHeight: true }
                 Label { text: "INDIAN DRONE FACTORY"; color: muted; font.pixelSize: 9 }
             }
@@ -255,6 +256,11 @@ ApplicationWindow {
                     Label { text: "Each CRC-valid MAVLink message appends a timestamped telemetry snapshot. The log remains on this device."; color: muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
                     Item { Layout.fillHeight: true }
                 }
+            }
+            Loader {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                source: "qrc:/src/VehicleMap.qml"
             }
         }
     }

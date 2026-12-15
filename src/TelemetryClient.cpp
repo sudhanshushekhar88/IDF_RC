@@ -134,7 +134,12 @@ void TelemetryClient::decode(const mavlink_message_t &msg) {
     case MAVLINK_MSG_ID_GPS_RAW_INT: {
         mavlink_gps_raw_int_t d{}; mavlink_msg_gps_raw_int_decode(&msg, &d);
         m_gpsAt = now; m_gpsFixType = d.fix_type; m_satellites = d.satellites_visible;
-        if (d.lat != 0 || d.lon != 0) { m_latitude = d.lat / 1e7; m_longitude = d.lon / 1e7; m_altitude = d.alt / 1000.0; }
+        if (d.fix_type >= GPS_FIX_TYPE_2D_FIX) {
+            m_latitude = d.lat / 1e7;
+            m_longitude = d.lon / 1e7;
+            m_altitude = d.alt / 1000.0;
+            m_positionAt = now;
+        }
         if (d.vel != UINT16_MAX) m_groundSpeed = d.vel / 100.0;
         if (d.cog != UINT16_MAX) { m_heading = normalizeHeading(d.cog / 100.0); m_headingAt = now; }
         break;
