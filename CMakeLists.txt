@@ -21,6 +21,11 @@ qt_add_executable(IDF_FLY_RC
 qt_add_resources(IDF_FLY_RC "app_resources" PREFIX "/" FILES qml/Main.qml qml/SensorCalibration.qml)
 target_include_directories(IDF_FLY_RC PRIVATE ${mavlink_c_library_SOURCE_DIR})
 target_link_libraries(IDF_FLY_RC PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Multimedia)
+
+include(CTest)
+if(BUILD_TESTING AND NOT ANDROID AND NOT IOS)
+ include(cmake/TelemetryClientTests.cmake)
+endif()
 if(APPLE)
  set_target_properties(IDF_FLY_RC PROPERTIES MACOSX_BUNDLE TRUE)
 elseif(WIN32)
