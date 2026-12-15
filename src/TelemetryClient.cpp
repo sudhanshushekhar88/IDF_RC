@@ -8,6 +8,8 @@
 #include <QFileInfo>
 #include <QtMath>
 #include <algorithm>
+#include <cmath>
+#include <QStringList>
 
 namespace {
 QString fixName(int fix) {
@@ -162,9 +164,9 @@ void TelemetryClient::decode(const mavlink_message_t &msg) {
         mavlink_radio_status_t d{}; mavlink_msg_radio_status_decode(&msg, &d);
         // MAVLink RADIO_STATUS RSSI values are encoded in 0..254 with 255 unknown.
         m_linkRssi = d.rssi == UINT8_MAX ? -1 : d.rssi;
-        m_linkRemoteRssi = d.remote_rssi == UINT8_MAX ? -1 : d.remote_rssi;
-        m_linkQuality = (d.rssi == UINT8_MAX || d.remnoise == UINT8_MAX) ? -1
-            : std::clamp(int(d.rssi) - int(d.remnoise), 0, 100);
+        m_linkRemoteRssi = d.remrssi == UINT8_MAX ? -1 : d.remrssi;
+        m_linkQuality = (d.rssi == UINT8_MAX || d.noise == UINT8_MAX) ? -1
+            : std::clamp(int(d.rssi) - int(d.noise), 0, 100);
         m_linkAt = now;
         break;
     }
