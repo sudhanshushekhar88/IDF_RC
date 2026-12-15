@@ -62,7 +62,26 @@ jobs:
           "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build \
             -DANDROID_SDK_ROOT="$SDK_ROOT" \
             -DANDROID_NDK_ROOT="$QT_NDK" \
-            -DANDROID_PLATFORM=android-28
+            -DANDROID_PLATFORM=android-28 \
+            -DCMAKE_BUILD_TYPE=Release
 
       - name: Build Android target
         run: cmake --build build --config Release --parallel
+
+      - name: Package Android arm64 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find build -type f -name '*.apk' -print -quit)"
+          if [[ -z "$APK_PATH" || ! -s "$APK_PATH" ]]; then
+            echo "Android APK was not generated" >&2
+            find build -type f -name '*.apk' -print || true
+            exit 1
+          fi
+          cp "$APK_PATH" IDF-FLY-RC-Android-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IDF-FLY-RC-Android-arm64
+          path: IDF-FLY-RC-Android-arm64.apk
+          if-no-files-found: error
