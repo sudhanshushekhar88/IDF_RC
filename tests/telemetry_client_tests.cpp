@@ -50,7 +50,7 @@ mavlink_message_t sysStatusMessage() {
         MAV_SYS_STATUS_SENSOR_3D_MAG,
         MAV_SYS_STATUS_SENSOR_3D_MAG,
         MAV_SYS_STATUS_SENSOR_3D_MAG,
-        0, 11800, 250, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        0, 11800, 250, 76, 0, 0, 0, 0, 0, 0);
     return message;
 }
 } // namespace
