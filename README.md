@@ -12,6 +12,8 @@ Cross-platform ground-station foundation for non-weaponized telemetry monitoring
 - Compass/magnetometer health derived from SYS_STATUS sensor present/enabled/health bitmasks.
 - Guided GPS/GNSS and compass checklists connected to read-only live sensor status.
 - RTSP preview wiring via Qt Multimedia.
+- Camera HUD page with live read-only telemetry tiles and an independent RTSP preview control.
+- Application settings surface ported from the supplied ZIP for session-local units/text-size/camera-grid/video-source choices; these are presentation-only controls and do not write flight-controller parameters.
 - Append-only JSON Lines telemetry log in the platform application-data directory.
 - MAVLink parser CI tests for valid v1/v2 heartbeat, corrupted checksum rejection and parser recovery.
 - Windows and macOS desktop packaging workflows upload deployable application archives when builds succeed.
