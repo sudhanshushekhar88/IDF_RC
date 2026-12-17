@@ -50,6 +50,8 @@ ApplicationWindow {
                 Button { text: "Sensor Health"; Layout.fillWidth: true; onClicked: pages.currentIndex = 2 }
                 Button { text: "Calibration Guide"; Layout.fillWidth: true; onClicked: pages.currentIndex = 3 }
                 Button { text: "Diagnostics & Logs"; Layout.fillWidth: true; onClicked: pages.currentIndex = 4 }
+                Button { text: "Camera HUD"; Layout.fillWidth: true; onClicked: pages.currentIndex = 5 }
+                Button { text: "App Settings"; Layout.fillWidth: true; onClicked: pages.currentIndex = 6 }
                 Item { Layout.fillHeight: true }
                 Label { text: "INDIAN DRONE FACTORY"; color: muted; font.pixelSize: 9 }
             }
@@ -256,7 +258,35 @@ ApplicationWindow {
                     Item { Layout.fillHeight: true }
                 }
             }
+            Rectangle { color: "#070d13"; radius: 12
+                ColumnLayout { anchors.fill: parent; anchors.margins: 14; spacing: 10
+                    Label { text: "CAMERA HUD"; color: "white"; font.pixelSize: 22; font.bold: true }
+                    GridLayout { Layout.fillWidth: true; columns: 3
+                        Repeater { model: [["ALTITUDE", telemetry.positionFresh ? telemetry.relativeAltitude.toFixed(1) + " m" : "STALE"], ["SPEED", telemetry.gpsFresh ? telemetry.groundSpeed.toFixed(1) + " m/s" : "STALE"], ["HEADING", telemetry.headingFresh ? telemetry.heading.toFixed(0) + "°" : "UNKNOWN"], ["BATTERY", telemetry.batteryFresh ? telemetry.batteryVoltage.toFixed(2) + " V" : "STALE"], ["GPS", telemetry.gpsFresh ? telemetry.gpsStatus : "STALE"], ["LINK", telemetry.linkFresh ? telemetry.linkQuality + "%" : "UNKNOWN"]]
+                            delegate: Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 68; color: panel; radius: 8
+                                ColumnLayout { anchors.fill: parent; anchors.margins: 10; Label { text: modelData[0]; color: muted; font.pixelSize: 10 }; Label { text: modelData[1]; color: "white"; font.pixelSize: 17; font.bold: true } }
+                            }
+                        }
+                    }
+                    Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "#101a24"; radius: 8; VideoOutput { id: hudVideoOutput; anchors.fill: parent }; Label { anchors.centerIn: parent; visible: hudPlayer.playbackState !== MediaPlayer.PlayingState; text: "VIDEO STANDBY"; color: muted } }
+                    RowLayout { Layout.fillWidth: true; TextField { id: hudStreamUrl; Layout.fillWidth: true; placeholderText: "rtsp://host:port/path" }; Button { text: "Connect"; enabled: hudStreamUrl.text.startsWith("rtsp://"); onClicked: { hudPlayer.source = hudStreamUrl.text; hudPlayer.play() } }; Button { text: "Stop"; onClicked: hudPlayer.stop() } }
+                    Label { text: "Read-only telemetry overlay. Playback depends on Qt Multimedia backend and camera codec."; color: muted; font.pixelSize: 10; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                }
+            }
+            Rectangle { color: panel; radius: 12
+                ColumnLayout { anchors.fill: parent; anchors.margins: 20; spacing: 14
+                    Label { text: "APPLICATION SETTINGS"; color: "white"; font.pixelSize: 22; font.bold: true }
+                    Label { text: "Local UI preferences only. No flight-controller parameter writes are issued."; color: "#e5b76b"; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                    RowLayout { Layout.fillWidth: true; Label { text: "Display units"; color: "white"; Layout.preferredWidth: 220 }; ComboBox { model: ["Metric (m, km/h)", "Imperial (ft, mph)"]; currentIndex: 0 } }
+                    RowLayout { Layout.fillWidth: true; Label { text: "Text size"; color: "white"; Layout.preferredWidth: 220 }; ComboBox { model: ["Standard", "Large"]; currentIndex: 0 } }
+                    RowLayout { Layout.fillWidth: true; Label { text: "Camera grid"; color: "white"; Layout.preferredWidth: 220 }; ComboBox { model: ["Off", "Rule of thirds", "Center cross"]; currentIndex: 0 } }
+                    RowLayout { Layout.fillWidth: true; Label { text: "Video source"; color: "white"; Layout.preferredWidth: 220 }; ComboBox { model: ["RTSP stream", "Standby"]; currentIndex: 0 } }
+                    Item { Layout.fillHeight: true }
+                    Label { text: "Session-only preferences; persistent settings and aircraft-specific configuration are not implemented."; color: muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                }
+            }
         }
     }
     MediaPlayer { id: player; videoOutput: videoOutput; audioOutput: AudioOutput {} }
+    MediaPlayer { id: hudPlayer; videoOutput: hudVideoOutput; audioOutput: AudioOutput {} }
 }
