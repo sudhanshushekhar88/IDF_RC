@@ -16,5 +16,17 @@ jobs:
           target: android
           arch: android_arm64_v8a
           modules: qtmultimedia
-      - run: cmake -S . -B build
-      - run: cmake --build build --config Release
+      - name: Verify Android Qt toolchain
+        run: |
+          test -n "$QT_ROOT_DIR"
+          test -f "$QT_ROOT_DIR/lib/cmake/Qt6/qt.toolchain.cmake"
+          echo "Android Qt root: $QT_ROOT_DIR"
+      - name: Configure Android ARM64
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_TOOLCHAIN_FILE="$QT_ROOT_DIR/lib/cmake/Qt6/qt.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release
+      - name: Build Android Release
+        run: cmake --build build --config Release --parallel
