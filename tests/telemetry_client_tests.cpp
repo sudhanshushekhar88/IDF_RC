@@ -25,11 +25,12 @@ bool sendFrame(quint16 port, const QByteArray &frame) {
     return sender.writeDatagram(frame, QHostAddress::LocalHost, port) == frame.size();
 }
 
-mavlink_message_t heartbeatMessage() {
+mavlink_message_t heartbeatMessage(uint8_t vehicleType = MAV_TYPE_QUADROTOR,
+                                   uint8_t autopilot = MAV_AUTOPILOT_ARDUPILOTMEGA) {
     mavlink_message_t message{};
     mavlink_msg_heartbeat_pack_chan(
-        42, 17, MAVLINK_COMM_1, &message, MAV_TYPE_QUADROTOR,
-        MAV_AUTOPILOT_ARDUPILOTMEGA, MAV_MODE_FLAG_CUSTOM_MODE_ENABLED,
+        42, 17, MAVLINK_COMM_1, &message, vehicleType,
+        autopilot, MAV_MODE_FLAG_CUSTOM_MODE_ENABLED,
         0, MAV_STATE_ACTIVE);
     return message;
 }
@@ -71,6 +72,31 @@ private slots:
         QVERIFY(client.heartbeatHealthy());
         QVERIFY(client.heartbeatStatus().contains("sys 42"));
         QCOMPARE(client.validFrames(), qulonglong(1));
+    }
+
+    void identifiesArduPilotPx4AndVehicleClasses() {
+        TelemetryClient client;
+        const quint16 port = unusedUdpPort();
+        QVERIFY(port != 0);
+        QVERIFY(client.listen(port));
+
+        QVERIFY(sendFrame(port, mavlinkFrame(
+            heartbeatMessage(MAV_TYPE_QUADROTOR, MAV_AUTOPILOT_ARDUPILOTMEGA))));
+        QTRY_VERIFY_WITH_TIMEOUT(client.heartbeatFresh(), 2000);
+        QCOMPARE(client.autopilotName(), QString("ArduPilot"));
+        QCOMPARE(client.vehicleClassName(), QString("Multicopter"));
+        QCOMPARE(client.vehicleTypeName(), QString("Quadrotor"));
+
+        QVERIFY(sendFrame(port, mavlinkFrame(
+            heartbeatMessage(MAV_TYPE_FIXED_WING, MAV_AUTOPILOT_PX4))));
+        QTRY_COMPARE_WITH_TIMEOUT(client.autopilotName(), QString("PX4"), 2000);
+        QCOMPARE(client.vehicleClassName(), QString("Fixed-wing"));
+        QCOMPARE(client.vehicleTypeName(), QString("Fixed-wing"));
+
+        QVERIFY(sendFrame(port, mavlinkFrame(
+            heartbeatMessage(MAV_TYPE_VTOL_TILTROTOR, MAV_AUTOPILOT_PX4))));
+        QTRY_COMPARE_WITH_TIMEOUT(client.vehicleClassName(), QString("VTOL"), 2000);
+        QCOMPARE(client.vehicleTypeName(), QString("VTOL tiltrotor"));
     }
 
     void decodesGpsPositionAndFixQuality() {

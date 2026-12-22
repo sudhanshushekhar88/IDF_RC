@@ -25,6 +25,9 @@ class TelemetryClient final : public QObject {
     Q_PROPERTY(QString gpsStatus READ gpsStatus NOTIFY telemetryChanged)
     Q_PROPERTY(QString compassStatus READ compassStatus NOTIFY telemetryChanged)
     Q_PROPERTY(QString heartbeatStatus READ heartbeatStatus NOTIFY telemetryChanged)
+    Q_PROPERTY(QString autopilotName READ autopilotName NOTIFY telemetryChanged)
+    Q_PROPERTY(QString vehicleClassName READ vehicleClassName NOTIFY telemetryChanged)
+    Q_PROPERTY(QString vehicleTypeName READ vehicleTypeName NOTIFY telemetryChanged)
     Q_PROPERTY(QString batteryStatus READ batteryStatus NOTIFY telemetryChanged)
     Q_PROPERTY(QString linkStatus READ linkStatus NOTIFY telemetryChanged)
     Q_PROPERTY(QString warningSummary READ warningSummary NOTIFY telemetryChanged)
@@ -63,6 +66,9 @@ public:
     QString gpsStatus() const;
     QString compassStatus() const;
     QString heartbeatStatus() const;
+    QString autopilotName() const { return m_autopilotName; }
+    QString vehicleClassName() const { return m_vehicleClassName; }
+    QString vehicleTypeName() const { return m_vehicleTypeName; }
     QString batteryStatus() const;
     QString linkStatus() const;
     QString warningSummary() const;
@@ -113,5 +119,7 @@ private:
     int m_linkQuality = -1, m_linkRssi = -1, m_linkRemoteRssi = -1;
     uint32_t m_sensorPresent = 0, m_sensorEnabled = 0, m_sensorHealth = 0;
     uint8_t m_systemId = 0, m_componentId = 0;
-    QString m_vehicleType = "Unknown";
+    QString m_autopilotName = "Unknown autopilot";
+    QString m_vehicleClassName = "Unknown vehicle class";
+    QString m_vehicleTypeName = "Unknown vehicle type";
 };
