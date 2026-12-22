@@ -122,7 +122,10 @@ ApplicationWindow {
                             Item { Layout.fillHeight: true }
                             Label { text: "Valid frames: " + telemetry.validFrames + " · Rejected: " + telemetry.rejectedFrames; color: muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             RowLayout {
-                                Button { text: "Listen :14550"; onClicked: telemetry.listen(14550) }
+                                TextField { id: tcpHostField; Layout.preferredWidth: 150; placeholderText: "TCP host" }
+                                TextField { id: tcpPortField; Layout.preferredWidth: 75; text: "5760"; validator: IntValidator { bottom: 1; top: 65535 } }
+                                Button { text: "Connect TCP"; enabled: tcpHostField.text.trim().length > 0 && tcpPortField.acceptableInput; onClicked: telemetry.connectTcp(tcpHostField.text, Number(tcpPortField.text)) }
+                                Button { text: "Listen UDP :14550"; onClicked: telemetry.listen(14550) }
                                 Button { text: "Stop"; onClicked: telemetry.stop() }
                             }
                         }
@@ -211,7 +214,10 @@ ApplicationWindow {
                             Label { text: "Position: " + (telemetry.positionFresh ? telemetry.latitude.toFixed(6) + ", " + telemetry.longitude.toFixed(6) : "stale"); color: "white"; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             Label { text: "Valid frames: " + telemetry.validFrames + " · Rejected: " + telemetry.rejectedFrames; color: muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             RowLayout {
-                                Button { text: "Listen :14550"; onClicked: telemetry.listen(14550) }
+                                TextField { id: tcpHostField2; Layout.preferredWidth: 130; placeholderText: "TCP host" }
+                                TextField { id: tcpPortField2; Layout.preferredWidth: 70; text: "5760"; validator: IntValidator { bottom: 1; top: 65535 } }
+                                Button { text: "Connect TCP"; enabled: tcpHostField2.text.trim().length > 0 && tcpPortField2.acceptableInput; onClicked: telemetry.connectTcp(tcpHostField2.text, Number(tcpPortField2.text)) }
+                                Button { text: "Listen UDP :14550"; onClicked: telemetry.listen(14550) }
                                 Button { text: "Stop"; onClicked: telemetry.stop() }
                             }
                         }
