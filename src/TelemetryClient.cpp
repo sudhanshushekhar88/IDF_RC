@@ -35,14 +35,11 @@ QString vehicleName(uint8_t type) {
     case MAV_TYPE_SUBMARINE: return "Submarine";
     case MAV_TYPE_OCTOROTOR: return "Octocopter";
     case MAV_TYPE_TRICOPTER: return "Tricopter";
-    case MAV_TYPE_VTOL_DUOROTOR: return "VTOL duorotor";
-    case MAV_TYPE_VTOL_QUADROTOR: return "VTOL quadrotor";
+    case 19: return "VTOL duorotor";
+    case 20: return "VTOL quadrotor";
     case MAV_TYPE_VTOL_TILTROTOR: return "VTOL tiltrotor";
-    case MAV_TYPE_VTOL_FIXEDROTOR: return "VTOL fixed-rotor";
-    case MAV_TYPE_VTOL_RESERVED2: return "VTOL";
-    case MAV_TYPE_VTOL_RESERVED3: return "VTOL";
-    case MAV_TYPE_VTOL_RESERVED4: return "VTOL";
-    case MAV_TYPE_VTOL_RESERVED5: return "VTOL";
+    case 22: return "VTOL fixed-rotor";
+    case 23: case 24: case 25: case 26: return "VTOL";
     case MAV_TYPE_AIRSHIP: return "Airship";
     case MAV_TYPE_FREE_BALLOON: return "Free balloon";
     case MAV_TYPE_ROCKET: return "Rocket";
@@ -84,8 +81,6 @@ double normalizeHeading(double degrees) {
     return degrees < 0.0 ? degrees + 360.0 : degrees;
 }
 }
-}
-
 
 TelemetryClient::TelemetryClient(QObject *parent) : QObject(parent) {
     connect(&m_socket, &QUdpSocket::readyRead, this, &TelemetryClient::readPendingDatagrams);
@@ -240,7 +235,10 @@ void TelemetryClient::decode(const mavlink_message_t &msg) {
     case MAVLINK_MSG_ID_BATTERY_STATUS: {
         mavlink_battery_status_t d{}; mavlink_msg_battery_status_decode(&msg, &d);
         uint32_t totalMv = 0;
-        for (const auto mv : d.voltages) if (mv != UINT16_MAX) totalMv += mv;
+        for (int i = 0; i < MAVLINK_MSG_BATTERY_STATUS_FIELD_VOLTAGES_LEN; ++i) {
+            const uint16_t mv = d.voltages[i];
+            if (mv != UINT16_MAX) totalMv += mv;
+        }
         if (totalMv > 0) m_batteryVoltage = totalMv / 1000.0;
         if (d.current_battery >= 0) m_batteryCurrent = d.current_battery / 100.0;
         if (d.battery_remaining >= 0) m_batteryRemaining = d.battery_remaining;
