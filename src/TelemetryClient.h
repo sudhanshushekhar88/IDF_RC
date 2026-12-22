@@ -1,6 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QUdpSocket>
+#include <QTcpSocket>
 #include <QTimer>
 #include <QFile>
 #include "MavlinkFrameParser.h"
@@ -82,6 +83,7 @@ public:
     int linkRemoteRssi() const { return m_linkRemoteRssi; }
     QString logPath() const { return m_logPath; }
     Q_INVOKABLE bool listen(quint16 localPort = 14550);
+    Q_INVOKABLE void connectTcp(const QString &host, quint16 port = 5760);
     Q_INVOKABLE void stop();
 signals:
     void receivingChanged();
@@ -91,13 +93,18 @@ signals:
     void telemetryChanged();
 private slots:
     void readPendingDatagrams();
+    void readTcpData();
+    void tcpConnected();
+    void tcpDisconnected();
     void refreshFreshness();
 private:
     bool fresh(qint64 timestamp) const;
     void decode(const mavlink_message_t &message);
+    void consumeBytes(const QByteArray &bytes, const QString &source);
     void appendLog(const mavlink_message_t &message);
     void setStatus(const QString &value);
     QUdpSocket m_socket;
+    QTcpSocket m_tcpSocket;
     QTimer m_freshnessTimer;
     MavlinkFrameParser m_parser;
     bool m_receiving = false;

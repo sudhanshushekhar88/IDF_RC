@@ -3,6 +3,7 @@
 ## Implemented in this branch
 - [x] Integrate generated MAVLink C library common dialect.
 - [x] Route UDP bytes through MAVLink parser and validate CRC-extra.
+- [x] Add TCP client transport; stream data uses shared incremental MAVLink parser and CRC-extra validation.
 - [x] Decode HEARTBEAT, GPS_RAW_INT, GLOBAL_POSITION_INT, SYS_STATUS and BATTERY_STATUS.
 - [x] Add per-message freshness states and stale-data display.
 - [x] Derive read-only GPS and magnetometer health from controller-reported fields.
@@ -17,7 +18,7 @@
 3. Run RTSP playback and reconnect tests on physical Windows, Android and iOS devices using the target camera/encoder.
 4. Select an offline map data provider and region package; implement licensed tile storage, attribution, prefetch/import and offline rendering.
 5. Add log export, retention/rotation, disk-full handling and integrity controls.
-6. Complete Android APK packaging/signing and iOS provisioning/signing; publish release artifacts.
+6. Complete Android APK signing, device install/launch and lifecycle validation; CI now builds and uploads an unsigned ARM64 APK artifact.
 7. Pin the MAVLink generated-library dependency to an immutable upstream commit before production release.
 
 ## Calibration integration gate

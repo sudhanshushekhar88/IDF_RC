@@ -24,6 +24,58 @@ QString fixName(int fix) {
     default: return "Unknown fix";
     }
 }
+QString vehicleName(uint8_t type) {
+    switch (type) {
+    case MAV_TYPE_FIXED_WING: return "Fixed-wing";
+    case MAV_TYPE_QUADROTOR: return "Quadcopter";
+    case MAV_TYPE_COAXIAL: return "Coaxial";
+    case MAV_TYPE_HELICOPTER: return "Helicopter";
+    case MAV_TYPE_GROUND_ROVER: return "Ground rover";
+    case MAV_TYPE_SURFACE_BOAT: return "Surface boat";
+    case MAV_TYPE_SUBMARINE: return "Submarine";
+    case MAV_TYPE_OCTOROTOR: return "Octocopter";
+    case MAV_TYPE_TRICOPTER: return "Tricopter";
+    case 19: return "VTOL duorotor";
+    case 20: return "VTOL quadrotor";
+    case MAV_TYPE_VTOL_TILTROTOR: return "VTOL tiltrotor";
+    case 22: return "VTOL fixed-rotor";
+    case 23: case 24: case 25: return "VTOL";
+    case MAV_TYPE_AIRSHIP: return "Airship";
+    case MAV_TYPE_FREE_BALLOON: return "Free balloon";
+    case MAV_TYPE_ROCKET: return "Rocket";
+    case MAV_TYPE_FLAPPING_WING: return "Flapping-wing";
+    case MAV_TYPE_KITE: return "Kite";
+    case MAV_TYPE_ONBOARD_CONTROLLER: return "Onboard controller";
+    case MAV_TYPE_GIMBAL: return "Gimbal";
+    case MAV_TYPE_ADSB: return "ADS-B";
+    case MAV_TYPE_CAMERA: return "Camera";
+    case MAV_TYPE_GENERIC: return "Generic vehicle";
+    default: return QString("Vehicle type %1").arg(type);
+    }
+}
+QString autopilotName(uint8_t autopilot) {
+    switch (autopilot) {
+    case MAV_AUTOPILOT_GENERIC: return "Generic autopilot";
+    case MAV_AUTOPILOT_ARDUPILOTMEGA: return "ArduPilot";
+    case MAV_AUTOPILOT_PX4: return "PX4";
+    case MAV_AUTOPILOT_INVALID: return "Autopilot invalid";
+    default: return QString("Autopilot %1").arg(autopilot);
+    }
+}
+QString flightStateName(uint8_t state) {
+    switch (state) {
+    case MAV_STATE_UNINIT: return "Uninitialized";
+    case MAV_STATE_BOOT: return "Boot";
+    case MAV_STATE_CALIBRATING: return "Calibrating";
+    case MAV_STATE_STANDBY: return "Standby";
+    case MAV_STATE_ACTIVE: return "Active";
+    case MAV_STATE_CRITICAL: return "Critical";
+    case MAV_STATE_EMERGENCY: return "Emergency";
+    case MAV_STATE_POWEROFF: return "Power off";
+    case MAV_STATE_FLIGHT_TERMINATION: return "Flight termination";
+    default: return QString("State %1").arg(state);
+    }
+}
 double normalizeHeading(double degrees) {
     degrees = std::fmod(degrees, 360.0);
     return degrees < 0.0 ? degrees + 360.0 : degrees;
@@ -32,12 +84,16 @@ double normalizeHeading(double degrees) {
 
 TelemetryClient::TelemetryClient(QObject *parent) : QObject(parent) {
     connect(&m_socket, &QUdpSocket::readyRead, this, &TelemetryClient::readPendingDatagrams);
+    connect(&m_tcpSocket, &QTcpSocket::readyRead, this, &TelemetryClient::readTcpData);
+    connect(&m_tcpSocket, &QTcpSocket::connected, this, &TelemetryClient::tcpConnected);
+    connect(&m_tcpSocket, &QTcpSocket::disconnected, this, &TelemetryClient::tcpDisconnected);
     m_logPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/flight-log.jsonl";
     QDir().mkpath(QFileInfo(m_logPath).absolutePath());
     connect(&m_freshnessTimer, &QTimer::timeout, this, &TelemetryClient::refreshFreshness);
     m_freshnessTimer.start(500);
 }
 bool TelemetryClient::listen(quint16 port) {
+    m_tcpSocket.abort();
     if (m_socket.state() == QAbstractSocket::BoundState) m_socket.close();
     const bool ok = m_socket.bind(QHostAddress::AnyIPv4, port,
                                   QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint);
@@ -45,8 +101,32 @@ bool TelemetryClient::listen(quint16 port) {
     setStatus(QString("Listening on UDP %1; waiting for CRC-valid MAVLink").arg(port));
     return true;
 }
+void TelemetryClient::connectTcp(const QString &host, quint16 port) {
+    const QString trimmedHost = host.trimmed();
+    if (trimmedHost.isEmpty() || port == 0) {
+        setStatus("TCP connect rejected: host and port are required");
+        return;
+    }
+    m_socket.close();
+    m_tcpSocket.abort();
+    setStatus(QString("Connecting to MAVLink TCP %1:%2").arg(trimmedHost).arg(port));
+    m_tcpSocket.connectToHost(trimmedHost, port);
+}
+void TelemetryClient::tcpConnected() {
+    setStatus(QString("Connected to MAVLink TCP %1:%2; waiting for CRC-valid frames")
+        .arg(m_tcpSocket.peerAddress().toString()).arg(m_tcpSocket.peerPort()));
+}
+void TelemetryClient::tcpDisconnected() {
+    setStatus("MAVLink TCP disconnected");
+}
+void TelemetryClient::readTcpData() {
+    const QByteArray bytes = m_tcpSocket.readAll();
+    if (!bytes.isEmpty()) consumeBytes(bytes, QString("TCP %1:%2")
+        .arg(m_tcpSocket.peerAddress().toString()).arg(m_tcpSocket.peerPort()));
+}
 void TelemetryClient::stop() {
     m_socket.close();
+    m_tcpSocket.abort();
     if (m_receiving) { m_receiving = false; emit receivingChanged(); }
     setStatus("Stopped");
 }
@@ -106,20 +186,22 @@ void TelemetryClient::readPendingDatagrams() {
         QHostAddress sender; quint16 senderPort = 0;
         const auto count = m_socket.readDatagram(packet.data(), packet.size(), &sender, &senderPort);
         if (count < 0) continue;
-        unsigned accepted = 0;
-        for (int i = 0; i < count; ++i) {
-            const auto parsed = m_parser.feed(static_cast<uint8_t>(packet.at(i)));
-            if (parsed.complete) { ++accepted; decode(parsed.message); appendLog(parsed.message); }
-        }
-        emit parserStatsChanged();
-        if (accepted > 0) {
-            if (!m_receiving) { m_receiving = true; emit receivingChanged(); }
-            m_lastPacket = QString("%1 validated frame(s) from %2:%3 at %4")
-                .arg(accepted).arg(sender.toString()).arg(senderPort)
-                .arg(QDateTime::currentDateTime().toString("HH:mm:ss"));
-            emit lastPacketChanged(); setStatus("CRC-valid MAVLink telemetry received");
-        } else setStatus("UDP data received; no complete CRC-valid MAVLink frame");
+        consumeBytes(packet.left(int(count)), QString("UDP %1:%2").arg(sender.toString()).arg(senderPort));
     }
+}
+void TelemetryClient::consumeBytes(const QByteArray &bytes, const QString &source) {
+    unsigned accepted = 0;
+    for (const char byte : bytes) {
+        const auto parsed = m_parser.feed(static_cast<uint8_t>(byte));
+        if (parsed.complete) { ++accepted; decode(parsed.message); appendLog(parsed.message); }
+    }
+    emit parserStatsChanged();
+    if (accepted > 0) {
+        if (!m_receiving) { m_receiving = true; emit receivingChanged(); }
+        m_lastPacket = QString("%1 validated frame(s) from %2 at %3")
+            .arg(accepted).arg(source).arg(QDateTime::currentDateTime().toString("HH:mm:ss"));
+        emit lastPacketChanged(); setStatus("CRC-valid MAVLink telemetry received");
+    } else setStatus(QString("%1 data received; no complete CRC-valid MAVLink frame").arg(source.startsWith("TCP") ? "TCP" : "UDP"));
 }
 void TelemetryClient::decode(const mavlink_message_t &msg) {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
@@ -128,7 +210,7 @@ void TelemetryClient::decode(const mavlink_message_t &msg) {
     case MAVLINK_MSG_ID_HEARTBEAT: {
         mavlink_heartbeat_t d{}; mavlink_msg_heartbeat_decode(&msg, &d);
         m_heartbeatAt = now;
-        m_vehicleType = QString("type %1 · autopilot %2 · state %3").arg(d.type).arg(d.autopilot).arg(d.system_status);
+        m_vehicleType = QString("%1 · %2 · %3").arg(vehicleName(d.type), autopilotName(d.autopilot), flightStateName(d.system_status));
         break;
     }
     case MAVLINK_MSG_ID_GPS_RAW_INT: {
@@ -183,7 +265,10 @@ void TelemetryClient::decode(const mavlink_message_t &msg) {
     case MAVLINK_MSG_ID_BATTERY_STATUS: {
         mavlink_battery_status_t d{}; mavlink_msg_battery_status_decode(&msg, &d);
         uint32_t totalMv = 0;
-        for (const auto mv : d.voltages) if (mv != UINT16_MAX) totalMv += mv;
+        for (int i = 0; i < MAVLINK_MSG_BATTERY_STATUS_FIELD_VOLTAGES_LEN; ++i) {
+            const uint16_t mv = d.voltages[i];
+            if (mv != UINT16_MAX) totalMv += mv;
+        }
         if (totalMv > 0) m_batteryVoltage = totalMv / 1000.0;
         if (d.current_battery >= 0) m_batteryCurrent = d.current_battery / 100.0;
         if (d.battery_remaining >= 0) m_batteryRemaining = d.battery_remaining;

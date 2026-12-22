@@ -6,6 +6,7 @@ Cross-platform ground-station foundation for non-weaponized telemetry monitoring
 - Qt 6 / QML / C++17 desktop application foundation.
 - Official generated MAVLink common-dialect parser for MAVLink v1/v2 framing and CRC-extra validation.
 - UDP telemetry receive path (default local port 14550).
+- TCP client telemetry receive path with configurable host/port (common MAVLink TCP endpoint default 5760); both transports feed the same incremental CRC-validating parser.
 - Typed decoding for HEARTBEAT, GPS_RAW_INT, GLOBAL_POSITION_INT, VFR_HUD, ATTITUDE, RADIO_STATUS, SYS_STATUS and BATTERY_STATUS.
 - Vehicle dashboard for GPS coordinates/fix, battery, altitude, ground speed, heading, link quality, heartbeat and advisory warnings.
 - Live freshness indicators (3-second stale threshold); missing or stale telemetry is explicitly unknown.
@@ -23,6 +24,9 @@ The new read-only dashboard consumes existing GPS/position/battery telemetry plu
 - Warnings: stale heartbeat/GPS/position/battery/heading/link, GPS fix below 3D, low reported battery (15% or less), weak/critical radio-link heuristic and controller-reported compass health.
 
 The RADIO_STATUS link percentage is a simple RSSI-minus-noise heuristic, not a calibrated end-to-end link metric. Course-over-ground may not represent vehicle yaw at low speed. Warnings are advisory; verify flight-controller failsafe configuration and physical behavior before operation.
+
+## Android release verification
+The Android ARM64 workflow builds an unsigned release APK and uploads it as a 14-day Actions artifact after output validation. The unsigned APK is for test installation only; a production release requires signing and on-device validation.
 
 ## Build locally
 Requires Qt 6.5+, CMake 3.21+ and C++17. Install Qt modules Quick, QuickControls2, Network and Multimedia, then select the correct kit in Qt Creator.
