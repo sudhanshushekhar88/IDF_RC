@@ -39,3 +39,16 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release
       - name: Build Android Release
         run: cmake --build build --config Release --parallel
+      - name: Verify APK output
+        run: |
+          APK="build/android-build/build/outputs/apk/release/android-build-release-unsigned.apk"
+          test -s "$APK"
+          sha256sum "$APK"
+          ls -lh "$APK"
+      - name: Upload Android release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IDF-RC-Android-ARM64-Release-unsigned
+          path: build/android-build/build/outputs/apk/release/android-build-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 14
