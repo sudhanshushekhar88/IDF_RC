@@ -39,7 +39,7 @@ QString vehicleName(uint8_t type) {
     case 20: return "VTOL quadrotor";
     case MAV_TYPE_VTOL_TILTROTOR: return "VTOL tiltrotor";
     case 22: return "VTOL fixed-rotor";
-    case 23: case 24: case 25: case 26: return "VTOL";
+    case 23: case 24: case 25: return "VTOL";
     case MAV_TYPE_AIRSHIP: return "Airship";
     case MAV_TYPE_FREE_BALLOON: return "Free balloon";
     case MAV_TYPE_ROCKET: return "Rocket";
