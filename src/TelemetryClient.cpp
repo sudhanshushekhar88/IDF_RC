@@ -183,7 +183,10 @@ void TelemetryClient::decode(const mavlink_message_t &msg) {
     case MAVLINK_MSG_ID_BATTERY_STATUS: {
         mavlink_battery_status_t d{}; mavlink_msg_battery_status_decode(&msg, &d);
         uint32_t totalMv = 0;
-        for (const auto mv : d.voltages) if (mv != UINT16_MAX) totalMv += mv;
+        for (int i = 0; i < MAVLINK_MSG_BATTERY_STATUS_FIELD_VOLTAGES_LEN; ++i) {
+            const uint16_t mv = d.voltages[i];
+            if (mv != UINT16_MAX) totalMv += mv;
+        }
         if (totalMv > 0) m_batteryVoltage = totalMv / 1000.0;
         if (d.current_battery >= 0) m_batteryCurrent = d.current_battery / 100.0;
         if (d.battery_remaining >= 0) m_batteryRemaining = d.battery_remaining;
