@@ -84,12 +84,16 @@ double normalizeHeading(double degrees) {
 
 TelemetryClient::TelemetryClient(QObject *parent) : QObject(parent) {
     connect(&m_socket, &QUdpSocket::readyRead, this, &TelemetryClient::readPendingDatagrams);
+    connect(&m_tcpSocket, &QTcpSocket::readyRead, this, &TelemetryClient::readTcpData);
+    connect(&m_tcpSocket, &QTcpSocket::connected, this, &TelemetryClient::tcpConnected);
+    connect(&m_tcpSocket, &QTcpSocket::disconnected, this, &TelemetryClient::tcpDisconnected);
     m_logPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/flight-log.jsonl";
     QDir().mkpath(QFileInfo(m_logPath).absolutePath());
     connect(&m_freshnessTimer, &QTimer::timeout, this, &TelemetryClient::refreshFreshness);
     m_freshnessTimer.start(500);
 }
 bool TelemetryClient::listen(quint16 port) {
+    m_tcpSocket.abort();
     if (m_socket.state() == QAbstractSocket::BoundState) m_socket.close();
     const bool ok = m_socket.bind(QHostAddress::AnyIPv4, port,
                                   QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint);
@@ -97,8 +101,32 @@ bool TelemetryClient::listen(quint16 port) {
     setStatus(QString("Listening on UDP %1; waiting for CRC-valid MAVLink").arg(port));
     return true;
 }
+void TelemetryClient::connectTcp(const QString &host, quint16 port) {
+    const QString trimmedHost = host.trimmed();
+    if (trimmedHost.isEmpty() || port == 0) {
+        setStatus("TCP connect rejected: host and port are required");
+        return;
+    }
+    m_socket.close();
+    m_tcpSocket.abort();
+    setStatus(QString("Connecting to MAVLink TCP %1:%2").arg(trimmedHost).arg(port));
+    m_tcpSocket.connectToHost(trimmedHost, port);
+}
+void TelemetryClient::tcpConnected() {
+    setStatus(QString("Connected to MAVLink TCP %1:%2; waiting for CRC-valid frames")
+        .arg(m_tcpSocket.peerAddress().toString()).arg(m_tcpSocket.peerPort()));
+}
+void TelemetryClient::tcpDisconnected() {
+    setStatus("MAVLink TCP disconnected");
+}
+void TelemetryClient::readTcpData() {
+    const QByteArray bytes = m_tcpSocket.readAll();
+    if (!bytes.isEmpty()) consumeBytes(bytes, QString("TCP %1:%2")
+        .arg(m_tcpSocket.peerAddress().toString()).arg(m_tcpSocket.peerPort()));
+}
 void TelemetryClient::stop() {
     m_socket.close();
+    m_tcpSocket.abort();
     if (m_receiving) { m_receiving = false; emit receivingChanged(); }
     setStatus("Stopped");
 }
@@ -158,20 +186,22 @@ void TelemetryClient::readPendingDatagrams() {
         QHostAddress sender; quint16 senderPort = 0;
         const auto count = m_socket.readDatagram(packet.data(), packet.size(), &sender, &senderPort);
         if (count < 0) continue;
-        unsigned accepted = 0;
-        for (int i = 0; i < count; ++i) {
-            const auto parsed = m_parser.feed(static_cast<uint8_t>(packet.at(i)));
-            if (parsed.complete) { ++accepted; decode(parsed.message); appendLog(parsed.message); }
-        }
-        emit parserStatsChanged();
-        if (accepted > 0) {
-            if (!m_receiving) { m_receiving = true; emit receivingChanged(); }
-            m_lastPacket = QString("%1 validated frame(s) from %2:%3 at %4")
-                .arg(accepted).arg(sender.toString()).arg(senderPort)
-                .arg(QDateTime::currentDateTime().toString("HH:mm:ss"));
-            emit lastPacketChanged(); setStatus("CRC-valid MAVLink telemetry received");
-        } else setStatus("UDP data received; no complete CRC-valid MAVLink frame");
+        consumeBytes(packet.left(int(count)), QString("UDP %1:%2").arg(sender.toString()).arg(senderPort));
     }
+}
+void TelemetryClient::consumeBytes(const QByteArray &bytes, const QString &source) {
+    unsigned accepted = 0;
+    for (const char byte : bytes) {
+        const auto parsed = m_parser.feed(static_cast<uint8_t>(byte));
+        if (parsed.complete) { ++accepted; decode(parsed.message); appendLog(parsed.message); }
+    }
+    emit parserStatsChanged();
+    if (accepted > 0) {
+        if (!m_receiving) { m_receiving = true; emit receivingChanged(); }
+        m_lastPacket = QString("%1 validated frame(s) from %2 at %3")
+            .arg(accepted).arg(source).arg(QDateTime::currentDateTime().toString("HH:mm:ss"));
+        emit lastPacketChanged(); setStatus("CRC-valid MAVLink telemetry received");
+    } else setStatus(QString("%1 data received; no complete CRC-valid MAVLink frame").arg(source.startsWith("TCP") ? "TCP" : "UDP"));
 }
 void TelemetryClient::decode(const mavlink_message_t &msg) {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
